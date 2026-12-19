@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Реестр оборудования: хеш-таблицы</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">Итоговая работа</a>
+      <a class="nav-link" href="dispatcher.html">Диспетчер заявок</a>
+      <a class="nav-link" href="registry.html">Реестр оборудования</a>
+      <a class="nav-link" href="graphs.html">Маршруты кампуса</a>
+      <a class="nav-link" href="dynamic.html">Динамика</a>
+    </nav>
+
+    <header class="band band-dark band-rounded">
+      <div class="container">
+        <span class="tag tag-light">Задание 2. Хеш-таблицы</span>
+        <h1 style="margin: 24px 0 0; max-width: 16ch">
+          Реестр учебного оборудования
+        </h1>
+        <p class="lead lead-light" style="margin: 24px 0 0">
+          Единицы оборудования хранятся в хеш-таблице по инвентарному номеру.
+          Закрытая адресация это метод цепочек, открытая адресация это
+          пробирование: линейное, квадратичное и двойное хеширование.
+        </p>
+      </div>
+    </header>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Исходные данные</span>
+            <h2 style="margin-top: 16px">9 единиц оборудования</h2>
+          </div>
+          <p class="lead">
+            Записи добавляются строго в указанном порядке, начальный размер
+            таблицы m равен 13. Инвентарные номера идут не по порядку, поэтому
+            коллизии хеш-адресов неизбежны.
+          </p>
+        </div>
+        <div id="items-table"></div>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Хеш-функции</span>
+            <h2 style="margin-top: 16px">Куда попадает каждый ключ</h2>
+          </div>
+          <p class="lead">
+            Три функции для целочисленного ключа: простая остаток от деления,
+            Кнута с умножением на золотое сечение и Моррона с финализатором.
+            Простая функция собирает ключи в кластеры, улучшенные распределяют
+            их ровнее.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="hash-size">Размер таблицы</label>
+          <input class="input" id="hash-size" type="text" value="13" />
+          <button class="btn" id="hash-btn" type="button">Пересчитать</button>
+        </div>
+
+        <div id="hash-table" style="margin-top: 24px"></div>
+        <p class="small" id="hash-info" style="margin: 16px 0 0"></p>
+      </div>
+    </section>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Закрытая адресация</span>
+            <h2 style="margin-top: 16px">Метод цепочек</h2>
+          </div>
+          <p class="lead">
+            Записи с одинаковым хеш-адресом стоят в одной цепочке бакета.
+            Длины цепочек не ограничены, коэффициент заполнения может быть
+            больше единицы, метки удаления не нужны.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="chain-size">Размер таблицы</label>
+          <input class="input" id="chain-size" type="text" value="8" />
+          <button class="btn" id="chain-btn" type="button">Показать</button>
+        </div>
+
+        <div class="viz" id="chain-box" style="margin-top: 24px"></div>
+        <p class="small" id="chain-info" style="margin: 16px 0 0"></p>
+      </div>
+    </section>
+
+    <section class="band band-dark band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag tag-light">Открытая адресация</span>
+            <h2 style="margin-top: 16px">Три стратегии пробирования</h2>
+          </div>
+          <p class="lead lead-light">
+            Все элементы лежат прямо в массиве таблицы, свободная позиция
+            ищется пробированием. Отсутствующее место нельзя считать нулём:
+            в таблице может быть настоящее ребро нулевого веса.
+          </p>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 24px">
+          <button class="btn btn-outline-dark" type="button" data-probe="linear">
+            Линейное пробирование
+          </button>
+          <button class="btn btn-outline-dark" type="button" data-probe="quadratic">
+            Квадратичное пробирование
+          </button>
+          <button class="btn btn-outline-dark" type="button" data-probe="double">
+            Двойное хеширование
+          </button>
+        </div>
+
+        <div class="viz viz-dark" id="probe-box"></div>
+        <p class="small" id="probe-info" style="margin: 16px 0 0; color: #babec4"></p>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Операции</span>
+            <h2 style="margin-top: 16px">Удаление и рехеширование</h2>
+          </div>
+          <p class="lead">
+            Удалённую запись нельзя просто убрать: пустая ячейка прерывает
+            цепочку пробирования, поэтому её заменяют меткой удаления. При
+            переполнении таблицу увеличивают и пересчитывают все хеш-адреса.
+          </p>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 24px">
+          <button class="btn btn-outline" type="button" id="remove-btn" data-ops>
+            Удалить запись с номером 16
+          </button>
+          <button class="btn btn-outline" type="button" id="grow-btn" data-ops>
+            Увеличить таблицу вдвое
+          </button>
+          <button class="btn btn-outline" type="button" id="reset-btn" data-ops>
+            Сбросить
+          </button>
+        </div>
+
+        <div class="viz" id="ops-box"></div>
+        <p class="small" id="ops-info" style="margin: 16px 0 0"></p>
+      </div>
+    </section>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Итог</span>
+            <h2 style="margin-top: 16px">Что важно указать в отчёте</h2>
+          </div>
+          <p class="lead">
+            Термины «открытое» и «закрытое» хеширование в литературе
+            понимаются по-разному, поэтому указывается конкретный алгоритм.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-plain">
+            <h3>Метод цепочек</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Закрытая адресация. Таблица это массив из m бакетов, каждый
+              бакет хранит список записей. При совпадении хеш-адресов запись
+              дописывается в конец цепочки, поиск просматривает только цепочку
+              своего бакета.
+            </p>
+          </article>
+          <article class="card card-plain">
+            <h3>Открытая адресация</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Все записи хранятся прямо в массиве таблицы, свободная позиция
+              ищется пробиванием. Линейное пробирование даёт кластеры,
+              квадратичное разбивает их на короткие цепочки, двойное
+              хеширование распределяет ключи ровнее всего.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- run-block -->
+    <section class="band band-rounded" data-run-scope="02_equipment_registry">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Запуск</span>
+            <h2 style="margin-top: 16px">Программа целиком</h2>
+          </div>
+          <p class="lead">Хеш-функции, метод цепочек и открытая адресация из папки 02_equipment_registry. Кнопка выполняет настоящий Python из исходников
+            задания прямо в браузере: те же файлы, что лежат в папке.</p>
+        </div>
+        <div class="btn-row" style="margin-bottom: 16px">
+          <button class="btn" type="button" data-run="main.py" data-run-key="02_equipment_registry">
+            Запустить main.py
+          </button>
+        </div>
+        <p class="run-status" data-run-status data-run-key="02_equipment_registry">
+          Python загрузится при первом запуске.
+        </p>
+        <div class="run-term">
+          <pre data-run-out data-run-key="02_equipment_registry"></pre>
+        </div>
+        <div class="chip-row" style="margin-top: 16px">
+          <span class="chip">02_equipment_registry/model.py</span>
+          <span class="chip">02_equipment_registry/hash_functions.py</span>
+          <span class="chip">02_equipment_registry/hash_table.py</span>
+          <span class="chip">02_equipment_registry/main.py</span>
+        </div>
+      </div>
+    </section>
+
+<script type="text/x-python" data-file="02_equipment_registry/model.py" data-name="model.py">
+"""Модель записи реестра учебного оборудования.
+
+Данные записи:
+    id     - уникальный инвентарный номер (ключ хеш-таблицы);
+    name   - наименование единицы оборудования;
+    room   - аудитория, в которой хранится единица;
+    status - состояние единицы («Свободно», «Обслуживание», «Выдано»).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+STATUS_OK: str = "Свободно"
+STATUS_REPAIR: str = "Обслуживание"
+STATUS_ISSUED: str = "Выдано"
+
+#: Допустимые состояния единицы оборудования.
+STATUSES: tuple[str, str, str] = (STATUS_OK, STATUS_REPAIR, STATUS_ISSUED)
+
+
+@dataclass(slots=True)
+class Equipment:
+    """Единица учебного оборудования.
+
+    Атрибуты:
+        id: уникальный инвентарный номер, ключ хеш-таблицы.
+        name: наименование оборудования.
+        room: аудитория размещения.
+        status: состояние единицы (см. STATUSES).
+    """
+
+    id: int
+    name: str
+    room: str
+    status: str = STATUS_OK
+
+    def __str__(self) -> str:
+        return f"INV-{self.id:04d} «{self.name}» - {self.room} ({self.status})"
+
+
+def make_sample_equipment() -> list[Equipment]:
+    """Исходные записи реестра из технического задания (9 штук).
+
+    Записи добавляются строго в указанном в задании порядке.
+    Инвентарные номера идут не по порядку, поэтому при начальном размере
+    таблицы m = 13 возникают коллизии хеш-адресов.
+    """
+    return [
+        Equipment(26, "Проектор", "A-201", STATUS_OK),
+        Equipment(39, "3D-принтер", "A-305", STATUS_REPAIR),
+        Equipment(52, "Осциллограф", "B-214", STATUS_OK),
+        Equipment(14, "Ноутбук", "A-108", STATUS_ISSUED),
+        Equipment(27, "Маршрутизатор", "B-214", STATUS_OK),
+        Equipment(40, "Набор микроконтроллеров", "A-305", STATUS_ISSUED),
+        Equipment(16, "Веб-камера", "A-108", STATUS_OK),
+        Equipment(29, "Графический планшет", "A-201", STATUS_REPAIR),
+        Equipment(42, "Лазерный принтер", "A-108", STATUS_OK),
+    ]
+
+</script>
+<script type="text/x-python" data-file="02_equipment_registry/hash_functions.py" data-name="hash_functions.py">
+"""Хеш-функции для ключей реестра оборудования.
+
+Содержит:
+    simple_hash  - простейшая функция «ключ по модулю размера таблицы»;
+    knuth_hash   - улучшенная функция на основе умножения на золотое сечение
+                   (хеш Кнута);
+    mix_hash     - финализатор Моррона (MurmurHash3 fmix32): xor-shift и
+                   умножение, даёт хорошее перемешивание целочисленных ключей;
+    djb2, sdbm   - строковые хеш-функции для отчёта.
+
+Единая точка вызова - функция hash_key(key, table_size, func).
+"""
+
+from __future__ import annotations
+
+from typing import Callable
+
+#: Тип хеш-функции: (ключ, размер таблицы) -> адрес бакета.
+HashFunc = Callable[[int, int], int]
+
+#: Приближение к 2**32 / phi (золотое сечение), константа Кнута.
+GOLDEN_RATIO: int = 2654435769
+
+#: Константы финализатора Моррона (MurmurHash3 fmix32).
+MURMUR_C1: int = 0x85EBCA6B
+MURMUR_C2: int = 0xC2B2AE35
+
+#: Маска 32-битного беззнакового числа.
+MASK32: int = 0xFFFFFFFF
+
+
+def simple_hash(key: int, table_size: int) -> int:
+    """Простая хеш-функция: h(key) = key mod table_size.
+
+    Достоинство - предельная простота и вычисление за O(1).
+    Недостаток - ключи, отличающиеся на размер таблицы, попадают в один бакет.
+    """
+    return key % table_size
+
+
+def knuth_hash(key: int, table_size: int) -> int:
+    """Улучшенная функция Кнута: умножение на золотое сечение.
+
+    Ключ умножается на константу, пропорциональную 2**32 / phi, поэтому
+    старшие биты произведения «смешивают» исходные биты ключа. Из старших
+    16 бит берётся адрес бакета.
+
+    Шаги:
+        mixed = (key * GOLDEN_RATIO) & MASK32   # перемешивание битов;
+        return (mixed >> 16) % table_size        # старшие биты -> адрес.
+    """
+    mixed = (key * GOLDEN_RATIO) & MASK32
+    return (mixed >> 16) % table_size
+
+
+def mix_hash(key: int, table_size: int) -> int:
+    """Финализатор Моррона (MurmurHash3 fmix32).
+
+    Последовательность xor-shift и умножений даёт равномерное распределение
+    адресов даже для «неудачных» последовательностей ключей (например, 1, 2, 3...).
+    """
+    h = key & MASK32
+    h ^= h >> 16
+    h = (h * MURMUR_C1) & MASK32
+    h ^= h >> 13
+    h = (h * MURMUR_C2) & MASK32
+    h ^= h >> 16
+    return h % table_size
+
+
+def djb2(text: str) -> int:
+    """Строковая хеш-функция djb2: h = h * 33 + код символа."""
+    h = 5381
+    for ch in text:
+        h = (h * 33 + ord(ch)) & MASK32
+    return h
+
+
+def sdbm(text: str) -> int:
+    """Строковая хеш-функция sdbm: h = c + (h << 6) + (h << 16) - h."""
+    h = 0
+    for ch in text:
+        h = (ord(ch) + (h << 6) + (h << 16) - h) & MASK32
+    return h
+
+
+#: Реестр доступных хеш-функций по имени.
+HASH_FUNCTIONS: dict[str, HashFunc] = {
+    "simple": simple_hash,
+    "knuth": knuth_hash,
+    "mix": mix_hash,
+}
+
+#: Имя хеш-функции, используемой по умолчанию.
+DEFAULT_HASH: str = "mix"
+
+
+def hash_key(key: int, table_size: int, func: HashFunc | str = DEFAULT_HASH) -> int:
+    """Вычислить адрес бакета для целочисленного ключа.
+
+    Аргументы:
+        key: ключ (инвентарный номер).
+        table_size: текущее число бакетов (позиций) таблицы.
+        func: хеш-функция либо её имя из HASH_FUNCTIONS.
+
+    Возвращает адрес в диапазоне [0, table_size).
+    """
+    if isinstance(func, str):
+        try:
+            func = HASH_FUNCTIONS[func]
+        except KeyError:
+            raise ValueError(f"неизвестная хеш-функция: {func!r}") from None
+    if table_size <= 0:
+        raise ValueError("размер таблицы должен быть положительным")
+    return func(key, table_size) % table_size
+
+
+def distribution_quality(keys: list[int], table_size: int, func: HashFunc | str) -> dict[str, int]:
+    """Оценить равномерность распределения ключей по бакетам.
+
+    Возвращает словарь: число непустых бакетов, максимальную длину цепочки,
+    максимальное отклонение от идеального числа ключей в бакете и сумму
+    квадратов отклонений (критерий хи-квадрат).
+    """
+    buckets: dict[int, int] = {}
+    for key in keys:
+        index = hash_key(key, table_size, func)
+        buckets[index] = buckets.get(index, 0) + 1
+    counts = list(buckets.values())
+    expected = len(keys) / table_size if table_size else 0.0
+    chi_square = sum((count - expected) ** 2 / expected for count in counts) if expected else 0.0
+    return {
+        "непустых бакетов": len(counts),
+        "максимальная цепочка": max(counts) if counts else 0,
+        "максимальное отклонение": int(max(abs(count - expected) for count in counts)) if counts else 0,
+        "хи-квадрат": round(chi_square, 2),
+    }
+
+</script>
+<script type="text/x-python" data-file="02_equipment_registry/hash_table.py" data-name="hash_table.py">
+"""Хеш-таблицы реестра оборудования.
+
+Реализованы два способа разрешения совпадений хеш-адресов:
+
+* закрытая адресация = элементы с одинаковым хеш-адресом находятся в одной
+  внешней цепочке бакета - МЕТОД ЦЕПОЧЕК (ChainingHashTable);
+* открытая адресация = все элементы хранятся прямо в массиве таблицы, а
+  свободная позиция ищется пробированием: линейное, квадратичное пробирование
+  и двойное хеширование (OpenAddressingHashTable).
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
+from hash_functions import HashFunc, hash_key, mix_hash
+from model import Equipment
+
+
+class HashTable(ABC):
+    """Общий интерфейс хеш-таблицы.
+
+    Наследники обязаны реализовать insert, search, remove, items, size и
+    table_size. Переопределяемый пересчёт (resize) остаётся в наследниках,
+    поскольку стратегия роста у двух подходов различается.
+    """
+
+    @abstractmethod
+    def insert(self, item: Equipment) -> bool:
+        """Добавить или обновить запись.
+
+        Возвращает True, если запись добавлена как новая, и False, если
+        обновлена уже существующая запись с тем же идентификатором.
+        """
+
+    @abstractmethod
+    def search(self, key: int) -> Equipment | None:
+        """Найти запись по ключу либо None."""
+
+    @abstractmethod
+    def remove(self, key: int) -> bool:
+        """Удалить запись по ключу. True - запись была найдена и удалена."""
+
+    @abstractmethod
+    def items(self) -> list[Equipment]:
+        """Все записи таблицы в произвольном порядке."""
+
+    @property
+    @abstractmethod
+    def size(self) -> int:
+        """Число записей в таблице."""
+
+    @property
+    @abstractmethod
+    def table_size(self) -> int:
+        """Число бакетов (позиций) таблицы."""
+
+    @property
+    def load_factor(self) -> float:
+        """Коэффициент заполнения: отношение числа записей к числу позиций."""
+        return self.size / self.table_size
+
+    def __len__(self) -> int:
+        return self.size
+
+    def __contains__(self, key: object) -> bool:
+        return isinstance(key, int) and self.search(key) is not None
+
+
+class ChainingHashTable(HashTable):
+    """Хеш-таблица с закрытой адресацией: метод цепочек.
+
+    Таблица состоит из массива бакетов. Каждый бакет хранит список записей -
+    внешнюю цепочку. При совпадении хеш-адресов записи не вытесняют друг
+    друга, а дописываются в конец цепочки бакета.
+
+    Аргументы конструктора:
+        table_size: начальное число бакетов.
+        hash_func: хеш-функция (имя из hash_functions.HASH_FUNCTIONS или
+            вызываемый объект).
+        max_load_factor: порог коэффициента заполнения, при превышении которого
+            таблица автоматически увеличивается.
+    """
+
+    def __init__(
+        self,
+        table_size: int = 13,
+        hash_func: HashFunc | str = "mix",
+        max_load_factor: float = 1.0,
+    ) -> None:
+        if table_size <= 0:
+            raise ValueError("размер таблицы должен быть положительным")
+        if max_load_factor <= 0:
+            raise ValueError("порог заполнения должен быть положительным")
+        self._buckets: list[list[Equipment]] = [[] for _ in range(table_size)]
+        self._hash_func: HashFunc | str = hash_func
+        self._max_load_factor: float = max_load_factor
+        self._size: int = 0
+        self._collisions: int = 0
+        self._comparisons: int = 0
+
+    # --- основные операции -------------------------------------------------
+
+    def insert(self, item: Equipment) -> bool:
+        """Добавить запись в конец цепочки её бакета."""
+        if self._size + 1 > self._max_load_factor * self.table_size:
+            self.resize(self.table_size * 2)
+        index = hash_key(item.id, self.table_size, self._hash_func)
+        bucket = self._buckets[index]
+        for position, existing in enumerate(bucket):
+            self._comparisons += 1
+            if existing.id == item.id:
+                bucket[position] = item  # обновление существующей записи
+                return False
+        bucket.append(item)
+        self._size += 1
+        if len(bucket) > 1:
+            self._collisions += 1  # состоялась коллизия хеш-адресов
+        return True
+
+    def search(self, key: int) -> Equipment | None:
+        """Найти запись, просмотрев цепочку бакета."""
+        index = hash_key(key, self.table_size, self._hash_func)
+        for existing in self._buckets[index]:
+            self._comparisons += 1
+            if existing.id == key:
+                return existing
+        return None
+
+    def remove(self, key: int) -> bool:
+        """Удалить запись из цепочки бакета."""
+        index = hash_key(key, self.table_size, self._hash_func)
+        bucket = self._buckets[index]
+        for position, existing in enumerate(bucket):
+            self._comparisons += 1
+            if existing.id == key:
+                del bucket[position]
+                self._size -= 1
+                return True
+        return False
+
+    def items(self) -> list[Equipment]:
+        """Все записи таблицы (обход бакетов по порядку)."""
+        result: list[Equipment] = []
+        for bucket in self._buckets:
+            result.extend(bucket)
+        return result
+
+    # --- служебные операции -------------------------------------------------
+
+    @property
+    def size(self) -> int:
+        return self._size
+
+    @property
+    def table_size(self) -> int:
+        return len(self._buckets)
+
+    @property
+    def max_load_factor(self) -> float:
+        return self._max_load_factor
+
+    @property
+    def collisions(self) -> int:
+        """Число коллизий: сколько раз запись попала в непустой бакет."""
+        return self._collisions
+
+    @property
+    def comparisons(self) -> int:
+        """Число сравнений ключей, выполненных при поиске и вставке."""
+        return self._comparisons
+
+    def resize(self, new_size: int) -> None:
+        """Пересоздать таблицу с новым числом бакетов (рехеширование).
+
+        Все записи пересчитывают свой хеш-адрес и переносятся в новые
+        бакеты, поэтому структура цепочек меняется.
+        """
+        if new_size <= 0:
+            raise ValueError("размер таблицы должен быть положительным")
+        old_items = self.items()
+        self._buckets = [[] for _ in range(new_size)]
+        self._size = 0
+        for item in old_items:
+            index = hash_key(item.id, new_size, self._hash_func)
+            self._buckets[index].append(item)
+            self._size += 1
+
+    def buckets_view(self) -> list[list[Equipment]]:
+        """Содержимое бакетов - используется для наглядной демонстрации."""
+        return [list(bucket) for bucket in self._buckets]
+
+    def statistics(self) -> dict[str, float | int]:
+        """Сводные характеристики таблицы."""
+        lengths = [len(bucket) for bucket in self._buckets]
+        occupied = [length for length in lengths if length > 0]
+        return {
+            "бакетов": self.table_size,
+            "записей": self._size,
+            "коэффициент заполнения": round(self.load_factor, 3),
+            "средняя длина цепочки": round(self._size / self.table_size, 3),
+            "максимальная длина цепочки": max(lengths) if lengths else 0,
+            "минимальная длина цепочки": min(lengths) if lengths else 0,
+            "непустых бакетов": len(occupied),
+            "пустых бакетов": self.table_size - len(occupied),
+            "коллизий": self._collisions,
+            "сравнений ключей": self._comparisons,
+        }
+
+
+class _Tombstone:
+    """Метка удаления (tombstone) в открытой адресации.
+
+    Удалённый элемент нельзя просто заменить пустой ячейкой: цепочка
+    пробирования оборвётся, и ключи, стоявшие дальше по последовательности
+    пробирования, станут ненайденными. Вместо пустой ячейки ставится метка.
+    """
+
+    __slots__ = ()
+
+    def __repr__(self) -> str:  # pragma: no cover - служебное представление
+        return "<TOMBSTONE>"
+
+
+#: Специальный объект-метка удаления.
+TOMBSTONE = _Tombstone()
+
+
+class _TableFull(Exception):
+    """Внутреннее исключение: пробирование не нашло свободной позиции."""
+
+
+class OpenAddressingHashTable(HashTable):
+    """Хеш-таблица с открытой адресацией.
+
+    Все записи хранятся прямо в массиве таблицы. При совпадении хеш-адресов
+    поиск свободной позиции выполняется пробированием:
+
+        linear     - (h + i) mod m;
+        quadratic  - (h + i*i) mod m;
+        double     - (h1 + i*h2) mod m.
+
+    Удаление выполняется через tombstone (метку удаления).
+
+    Аргументы конструктора:
+        table_size: начальное число позиций таблицы.
+        probe: стратегия пробирования ("linear", "quadratic", "double").
+        hash_func: хеш-функция для основного адреса.
+        max_load_factor: порог коэффициента заполнения для автоматического
+            увеличения таблицы.
+    """
+
+    PROBE_STRATEGIES: tuple[str, str, str] = ("linear", "quadratic", "double")
+
+    def __init__(
+        self,
+        table_size: int = 13,
+        probe: str = "linear",
+        hash_func: HashFunc | str = "mix",
+        max_load_factor: float = 0.75,
+    ) -> None:
+        if table_size <= 0:
+            raise ValueError("размер таблицы должен быть положительным")
+        if probe not in self.PROBE_STRATEGIES:
+            raise ValueError(
+                f"неизвестная стратегия пробирования: {probe!r}; "
+                f"допустимо: {', '.join(self.PROBE_STRATEGIES)}"
+            )
+        if max_load_factor <= 0:
+            raise ValueError("порог заполнения должен быть положительным")
+        self._slots: list[Equipment | _Tombstone | None] = [None] * table_size
+        self._probe: str = probe
+        self._hash_func: HashFunc | str = hash_func
+        self._max_load_factor: float = max_load_factor
+        self._size: int = 0
+        self._tombstones: int = 0
+        self._probes: int = 0
+        self._operations: int = 0
+
+    # --- вычисление адреса пробирования ------------------------------------
+
+    def _second_hash(self, key: int) -> int:
+        """Шаг двойного хеширования: h2(key) - гарантированно не нулевой.
+
+        Шаг делается нечётным, если размер таблицы - степень двойки, чтобы
+        он взаимно прост с размером таблицы и обход посещал все позиции.
+        """
+        step = mix_hash(key, self.table_size - 1) % (self.table_size - 1) + 1
+        if self.table_size & (self.table_size - 1) == 0:
+            step |= 1
+        return step
+
+    def _probe_index(self, key: int, step: int) -> int:
+        """Адрес позиции при шаге пробирования step (нумерация с нуля)."""
+        base = hash_key(key, self.table_size, self._hash_func)
+        if self._probe == "linear":
+            return (base + step) % self.table_size
+        if self._probe == "quadratic":
+            return (base + step * step) % self.table_size
+        return (base + step * self._second_hash(key)) % self.table_size
+
+    # --- основные операции -------------------------------------------------
+
+    def insert(self, item: Equipment) -> bool:
+        """Вставить запись, при необходимости увеличив таблицу."""
+        if self._size + 1 > self._max_load_factor * self.table_size:
+            self.resize(self._grow_size())
+        elif self._size + self._tombstones >= self.table_size:
+            # таблица забита метками удаления - полезно «подчистить» её
+            self.resize(self.table_size)
+        try:
+            return self._insert(item)
+        except _TableFull:
+            # выбранная последовательность пробирования не нашла места
+            self.resize(self._grow_size())
+            return self._insert(item)
+
+    def _insert(self, item: Equipment) -> bool:
+        """Вставка без контроля заполнения (используется и при resize)."""
+        first_free: int | None = None  # позиция первой встреченной метки удаления
+        for step in range(self.table_size):
+            index = self._probe_index(item.id, step)
+            self._probes += 1
+            slot = self._slots[index]
+            if slot is None:
+                target = first_free if first_free is not None else index
+                self._slots[target] = item
+                self._size += 1
+                if first_free is not None:
+                    self._tombstones -= 1
+                return True
+            if isinstance(slot, Equipment):
+                if slot.id == item.id:
+                    self._slots[index] = item  # обновление существующей записи
+                    return False
+            elif first_free is None:
+                first_free = index
+        if first_free is not None:
+            self._slots[first_free] = item
+            self._size += 1
+            self._tombstones -= 1
+            return True
+        raise _TableFull()
+
+    def search(self, key: int) -> Equipment | None:
+        """Найти запись по ключу.
+
+        Обход продолжается сквозь метки удаления и прерывается на первой
+        пустой ячейке: до неё ключ отсутствует.
+        """
+        self._operations += 1
+        for step in range(self.table_size):
+            index = self._probe_index(key, step)
+            self._probes += 1
+            slot = self._slots[index]
+            if slot is None:
+                return None
+            if isinstance(slot, Equipment) and slot.id == key:
+                return slot
+        return None
+
+    def remove(self, key: int) -> bool:
+        """Удалить запись, заменив её меткой удаления (tombstone)."""
+        self._operations += 1
+        for step in range(self.table_size):
+            index = self._probe_index(key, step)
+            self._probes += 1
+            slot = self._slots[index]
+            if slot is None:
+                return False
+            if isinstance(slot, Equipment) and slot.id == key:
+                self._slots[index] = TOMBSTONE
+                self._size -= 1
+                self._tombstones += 1
+                return True
+        return False
+
+    def items(self) -> list[Equipment]:
+        """Все неудалённые записи таблицы."""
+        return [slot for slot in self._slots if isinstance(slot, Equipment)]
+
+    # --- служебные операции -------------------------------------------------
+
+    @property
+    def size(self) -> int:
+        return self._size
+
+    @property
+    def table_size(self) -> int:
+        return len(self._slots)
+
+    @property
+    def tombstones(self) -> int:
+        return self._tombstones
+
+    @property
+    def probe(self) -> str:
+        return self._probe
+
+    @property
+    def max_load_factor(self) -> float:
+        return self._max_load_factor
+
+    @property
+    def probes(self) -> int:
+        """Суммарное число проб (проверенных позиций) за всё время работы."""
+        return self._probes
+
+    def _grow_size(self) -> int:
+        """Новый размер таблицы при автоматическом увеличении.
+
+        Для квадратичного пробирования берётся ближайшее простое число:
+        на степени двойки последовательность h + i*i обходит лишь часть
+        позиций, а на простом модуле она разнообразнее.
+        """
+        if self._probe == "quadratic":
+            return _next_prime(self.table_size * 2)
+        return self.table_size * 2
+
+    def resize(self, new_size: int) -> None:
+        """Пересоздать таблицу (рехеширование), убрав метки удаления."""
+        if new_size <= 0:
+            raise ValueError("размер таблицы должен быть положительным")
+        old_items = self.items()
+        self._slots = [None] * new_size
+        self._size = 0
+        self._tombstones = 0
+        for item in old_items:
+            self._insert(item)
+
+    def slots_view(self) -> list[str]:
+        """Текстовое представление массива таблицы - для демонстрации.
+
+        "." - свободная позиция, "x" - метка удаления (tombstone),
+        иначе - инвентарный номер записи.
+        """
+        view: list[str] = []
+        for slot in self._slots:
+            if slot is None:
+                view.append(".")
+            elif isinstance(slot, _Tombstone):
+                view.append("x")
+            else:
+                view.append(str(slot.id))
+        return view
+
+    def statistics(self) -> dict[str, float | int]:
+        """Сводные характеристики таблицы."""
+        occupied = sum(1 for slot in self._slots if slot is not None)
+        longest = _longest_run(self._slots)
+        return {
+            "позиций": self.table_size,
+            "записей": self._size,
+            "меток удаления": self._tombstones,
+            "коэффициент заполнения": round(self.load_factor, 3),
+            "занятых позиций": occupied,
+            "пустых позиций": self.table_size - occupied,
+            "максимальный кластер": longest,
+            "всего проб": self._probes,
+            "операций поиска/удаления": self._operations,
+            "проб на операцию": round(self._probes / self._operations, 2) if self._operations else 0.0,
+        }
+
+
+def _is_prime(number: int) -> bool:
+    """Проверка простоты числа перебором делителей до квадратного корня."""
+    if number < 2:
+        return False
+    if number % 2 == 0:
+        return number == 2
+    divisor = 3
+    while divisor * divisor <= number:
+        if number % divisor == 0:
+            return False
+        divisor += 2
+    return True
+
+
+def _next_prime(number: int) -> int:
+    """Ближайшее простое число, не меньшее number."""
+    candidate = max(3, number)
+    if candidate % 2 == 0:
+        candidate += 1
+    while not _is_prime(candidate):
+        candidate += 2
+    return candidate
+
+
+def _longest_run(slots: list[Equipment | _Tombstone | None]) -> int:
+    """Длина самого длинного непрерывного кластера занятых позиций.
+
+    Кластер - подряд идущие позиции с записями или метками удаления.
+    Именно кластеры заставляют линейное пробирование «пробегать» длинные
+    участки таблицы.
+    """
+    longest = 0
+    current = 0
+    for slot in slots:
+        if slot is None:
+            current = 0
+        else:
+            current += 1
+            longest = max(longest, current)
+    return longest
+
+</script>
+<script type="text/x-python" data-file="02_equipment_registry/main.py" data-name="main.py">
+"""Демонстрационная программа задания «Реестр оборудования».
+
+Запуск:  python main.py
+
+Сценарий:
+    1. предметная область и демонстрационные данные;
+    2. сравнение хеш-функций (простая, Кнута, Моррона);
+    3. коллизии хеш-адресов на малой таблице;
+    4. закрытая адресация = метод цепочек: вставка, поиск, удаление, resize;
+    5. открытая адресация: линейное, квадратичное пробирование и двойное
+       хеширование - сравнение числа проб;
+    6. удаление через tombstone и его влияние на длину цепочек пробирования;
+    7. рехеширование (resize) для обеих таблиц;
+    8. влияние коэффициента заполнения на число проб;
+    9. сводка по сложностям.
+"""
+
+from __future__ import annotations
+
+import random
+import sys
+
+from hash_functions import HASH_FUNCTIONS, djb2, hash_key, sdbm
+from hash_table import ChainingHashTable, OpenAddressingHashTable
+from model import Equipment, STATUS_ISSUED, STATUS_OK, STATUS_REPAIR, make_sample_equipment
+
+if hasattr(sys.stdout, "reconfigure"):  # единая кодировка вывода на Windows
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def title(text: str) -> None:
+    """Печать заголовка раздела."""
+    print()
+    print("=" * 78)
+    print(text)
+    print("=" * 78)
+
+
+def print_table(headers: list[str], rows: list[list[str]]) -> None:
+    """Печать таблицы в текстовом виде с выравниванием колонок."""
+    widths = [len(header) for header in headers]
+    for row in rows:
+        for index, cell in enumerate(row):
+            widths[index] = max(widths[index], len(cell))
+    print("    " + "  ".join(header.ljust(widths[index]) for index, header in enumerate(headers)))
+    print("    " + "  ".join("-" * width for width in widths))
+    for row in rows:
+        print("    " + "  ".join(cell.ljust(widths[index]) for index, cell in enumerate(row)))
+
+
+# ---------------------------------------------------------------------------
+# 1. Предметная область
+# ---------------------------------------------------------------------------
+
+def show_domain(sample: list[Equipment]) -> None:
+    """Шаг 1. Демонстрационные записи реестра."""
+    title("1. ПРЕДМЕТНАЯ ОБЛАСТЬ: РЕЕСТР УЧЕБНОГО ОБОРУДОВАНИЯ")
+    print("    Запись реестра: id (инвентарный номер, КЛЮЧ), name, room, status.")
+    print(f"    Всего записей в демонстрационном наборе: {len(sample)}")
+    print("    Инвентарные номера идут не по порядку - коллизии неизбежны.")
+    print()
+    rows = [[str(item.id), item.name, item.room, item.status] for item in sample]
+    print_table(["id", "name", "room", "status"], rows)
+
+
+# ---------------------------------------------------------------------------
+# 2. Хеш-функции
+# ---------------------------------------------------------------------------
+
+def show_hash_functions(sample: list[Equipment]) -> None:
+    """Шаг 2. Сравнение хеш-функций для целочисленного ключа."""
+    title("2. ХЕШ-ФУНКЦИИ ДЛЯ ЦЕЛОЧИСЛЕННОГО КЛЮЧА")
+    size = 13  # начальный размер таблицы по заданию
+    print(f"    Размер таблицы m = {size}. Для каждого ключа показаны адреса бакетов.")
+    print()
+    rows: list[list[str]] = []
+    for item in sample:
+        rows.append(
+            [
+                str(item.id),
+                str(hash_key(item.id, size, "simple")),
+                str(hash_key(item.id, size, "knuth")),
+                str(hash_key(item.id, size, "mix")),
+            ]
+        )
+    print_table(["id", "simple", "knuth", "mix"], rows)
+
+    print()
+    print(f"    Сводка по распределению ключей (таблица из {size} бакетов):")
+    ids = [item.id for item in sample]
+    rows = []
+    for name in ("simple", "knuth", "mix"):
+        buckets: dict[int, int] = {}
+        for key in ids:
+            index = hash_key(key, size, name)
+            buckets[index] = buckets.get(index, 0) + 1
+        counts = list(buckets.values())
+        rows.append(
+            [
+                name,
+                str(len(counts)),
+                str(max(counts)),
+                f"{sum(counts) / size:.2f}",
+            ]
+        )
+    print_table(["функция", "непустых бакетов", "макс. цепочка", "средняя нагрузка"], rows)
+
+    print()
+    print("    Строковые хеш-функции (для отчёта):")
+    print(f"      djb2('Ноутбук') = {djb2('Ноутбук')}")
+    print(f"      sdbm('Ноутбук') = {sdbm('Ноутбук')}")
+    print(f"      djb2('Проектор') = {djb2('Проектор')}")
+    print(f"      sdbm('Проектор') = {sdbm('Проектор')}")
+    print()
+    print("    Вывод: simple_hash даёт заметные кластеры (при m = 13 ключи 26 и 39")
+    print("    попадают в бакет 0, ключи 16 и 29 - в бакет 3), улучшенные функции")
+    print("    распределяют ключи равномернее. Реестр использует функцию 'mix'")
+    print("    (финализатор Моррона).")
+
+
+# ---------------------------------------------------------------------------
+# 3. Коллизии
+# ---------------------------------------------------------------------------
+
+def show_collisions(sample: list[Equipment]) -> None:
+    """Шаг 3. Коллизии хеш-адресов на малой таблице."""
+    title("3. КОЛЛИЗИИ ХЕШ-АДРЕСОВ (МАЛАЯ ТАБЛИЦА m = 8)")
+    table = ChainingHashTable(table_size=8, hash_func="simple", max_load_factor=100.0)
+    for item in sample:
+        table.insert(item)
+
+    print("    Метод цепочек: записи с одинаковым хеш-адресом стоят в одной цепочке бакета.")
+    print()
+    for index, bucket in enumerate(table.buckets_view()):
+        if bucket:
+            chain = " -> ".join(f"INV-{item.id:04d}" for item in bucket)
+            print(f"      бакет {index}: {chain}   (длина цепочки {len(bucket)})")
+        else:
+            print(f"      бакет {index}: пусто")
+    print()
+    stats = table.statistics()
+    for key, value in stats.items():
+        print(f"      {key}: {value}")
+    print()
+    print("    Открытая адресация при том же размере: свободная позиция ищется пробированием.")
+    open_table = OpenAddressingHashTable(table_size=8, probe="linear", hash_func="simple")
+    for item in sample:
+        open_table.insert(item)
+    print()
+    print(f"    Таблица выросла с 8 до {open_table.table_size} позиций: при 8 позициях открытая")
+    print("    адресация переполняется (коэффициент заполнения обязан быть меньше 1),")
+    print("    тогда как цепочки метода цепочек растут без ограничений.")
+    print()
+    print_table(
+        ["позиция"] + [str(index) for index in range(24)],
+        [["содержимое"] + open_table.slots_view()[:24]],
+    )
+    print(f"    Записей: {open_table.size}, меток удаления: {open_table.tombstones}, "
+          f"коэффициент заполнения: {open_table.load_factor:.2f}")
+
+
+# ---------------------------------------------------------------------------
+# 4. Метод цепочек
+# ---------------------------------------------------------------------------
+
+def show_chaining(sample: list[Equipment]) -> None:
+    """Шаг 4. Закрытая адресация: метод цепочек."""
+    title("4. ЗАКРЫТАЯ АДРЕСАЦИЯ = МЕТОД ЦЕПОЧЕК")
+    table = ChainingHashTable(table_size=13, hash_func="mix", max_load_factor=1.5)
+    for item in sample:
+        table.insert(item)
+
+    print(f"    Вставка {len(sample)} записей в таблицу с 13 бакетами (хеш-функция 'mix',")
+    print("    порог заполнения 1.5 - таблица не увеличивается):")
+    for index, bucket in enumerate(table.buckets_view()):
+        if bucket:
+            chain = " -> ".join(f"INV-{item.id:04d}" for item in bucket)
+            print(f"      бакет {index:>2}: {chain}")
+    print()
+    stats = table.statistics()
+    print("    Характеристики таблицы:")
+    for key, value in stats.items():
+        print(f"      {key}: {value}")
+    print()
+
+    print("    Поиск:")
+    for key in (26, 52, 39, 999):
+        found = table.search(key)
+        print(f"      поиск INV-{key:04d}: {'найдено - ' + str(found) if found else 'не найдено'}")
+    print()
+
+    print("    Удаление и обновление:")
+    removed = table.remove(52)
+    print(f"      удаление INV-0052: {'удалено' if removed else 'не найдено'}")
+    print(f"      поиск INV-0052 после удаления: {'не найдено' if table.search(52) is None else 'найдено'}")
+    updated = table.insert(Equipment(52, "Осциллограф 2", "B-214", STATUS_OK))
+    print(f"      повторная вставка INV-0052: {'добавлена как новая' if updated else 'обновлена существующая'}")
+    print(f"      поиск INV-0052 после обновления: {table.search(52)}")
+    print()
+
+    print("    Увеличение таблицы (рехеширование):")
+    print(f"      до resize: бакетов {table.table_size}, записей {table.size}, "
+          f"коэффициент заполнения {table.load_factor:.2f}")
+    table.resize(table.table_size * 2)
+    stats = table.statistics()
+    print(f"      после resize: бакетов {table.table_size}, записей {table.size}, "
+          f"коэффициент заполнения {table.load_factor:.2f}")
+    print(f"      средняя длина цепочки: {stats['средняя длина цепочки']}, "
+          f"максимальная: {stats['максимальная длина цепочки']}")
+    print(f"      все записи на месте после рехеширования: "
+          f"{sorted(item.id for item in table.items()) == sorted(item.id for item in sample)}")
+
+
+# ---------------------------------------------------------------------------
+# 5. Открытая адресация: три стратегии пробирования
+# ---------------------------------------------------------------------------
+
+def measure_strategy(sample: list[Equipment], strategy: str, table_size: int) -> dict[str, float]:
+    """Измерить число проб для одной стратегии пробирования."""
+    table = OpenAddressingHashTable(
+        table_size=table_size, probe=strategy, hash_func="mix", max_load_factor=1.0
+    )
+    start = table.probes
+    for item in sample:
+        table.insert(item)
+    insert_probes = table.probes - start
+
+    start = table.probes
+    for item in sample:
+        table.search(item.id)
+    search_probes = table.probes - start
+
+    start = table.probes
+    for absent in range(900_000, 900_000 + len(sample)):
+        table.search(absent)
+    failed_probes = table.probes - start
+
+    start = table.probes
+    for item in sample:
+        table.remove(item.id)
+    remove_probes = table.probes - start
+
+    count = len(sample)
+    return {
+        "вставка": insert_probes / count,
+        "поиск успешный": search_probes / count,
+        "поиск неуспешный": failed_probes / count,
+        "удаление": remove_probes / count,
+        "кластер": float(table.statistics()["максимальный кластер"]),
+        "удалено": float(table.tombstones),
+    }
+
+
+def show_open_addressing(sample: list[Equipment]) -> None:
+    """Шаг 5. Открытая адресация и стратегии пробирования."""
+    title("5. ОТКРЫТАЯ АДРЕСАЦИЯ: ЛИНЕЙНОЕ, КВАДРАТИЧНОЕ, ДВОЙНОЕ ХЕШИРОВАНИЕ")
+    table_size = 37
+    print(f"    Во всех трёх случаях таблица имеет {table_size} позиций, загружено {len(sample)}")
+    print(f"    записей (коэффициент заполнения {len(sample) / table_size:.2f}), хеш-функция 'mix'.")
+    print("    В таблице измерено среднее число проверяемых позиций (проб) на одну операцию.")
+    print()
+
+    rows: list[list[str]] = []
+    for strategy in ("linear", "quadratic", "double"):
+        stats = measure_strategy(sample, strategy, table_size)
+        rows.append(
+            [
+                strategy,
+                f"{stats['вставка']:.2f}",
+                f"{stats['поиск успешный']:.2f}",
+                f"{stats['поиск неуспешный']:.2f}",
+                f"{stats['удаление']:.2f}",
+                f"{int(stats['кластер'])}",
+            ]
+        )
+    print_table(
+        ["стратегия", "вставка", "поиск успешный", "поиск неуспешный", "удаление", "макс. кластер"],
+        rows,
+    )
+    print()
+    print("    Вид таблицы после вставки (первые 20 позиций):")
+    print("    Обозначения: «.» - свободная позиция, число - инвентарный номер.")
+    for strategy in ("linear", "quadratic", "double"):
+        table = OpenAddressingHashTable(
+            table_size=table_size, probe=strategy, hash_func="mix", max_load_factor=1.0
+        )
+        for item in sample:
+            table.insert(item)
+        print(f"      {strategy:>9}: " + " ".join(f"{cell:>5}" for cell in table.slots_view()[:20]))
+    print()
+    print("    Линейное пробирование собирает длинные кластеры, квадратичное разбивает их")
+    print("    на короткие цепочки, двойное хеширование распределяет записи наиболее")
+    print("    равномерно и даёт минимальное число проб на неуспешный поиск.")
+
+
+# ---------------------------------------------------------------------------
+# 6. Tombstone
+# ---------------------------------------------------------------------------
+
+def show_tombstone(sample: list[Equipment]) -> None:
+    """Шаг 6. Удаление через метку удаления."""
+    title("6. УДАЛЕНИЕ ЧЕРЕЗ TOMBSTONE (МЕТКУ УДАЛЕНИЯ)")
+    table = OpenAddressingHashTable(table_size=37, probe="linear", hash_func="mix", max_load_factor=1.0)
+    for item in sample:
+        table.insert(item)
+
+    print("    Обозначения в таблице: «.» - свободная позиция, «x» - метка удаления,")
+    print("    число - инвентарный номер записи.")
+    print("    Порядок элементов в таблице до удаления (видны кластеры):")
+    print("      " + " ".join(f"{cell:>5}" for cell in table.slots_view()[:24]))
+    removed_key = 29
+    print()
+    print(f"    Удаляем INV-{removed_key:04d} (запись стоит внутри кластера из трёх записей):")
+    print(f"      удаление выполнено: {table.remove(removed_key)}")
+    print(f"      поиск INV-{removed_key:04d} после удаления: "
+          f"{'не найдено' if table.search(removed_key) is None else 'найдено'}")
+    print("      " + " ".join(f"{cell:>5}" for cell in table.slots_view()[:24]))
+    stats = table.statistics()
+    print(f"      записей: {stats['записей']}, меток удаления: {stats['меток удаления']}, "
+          f"максимальный кластер: {stats['максимальный кластер']}")
+    print()
+    print("    Ключи, стоящие дальше по цепочке пробирования, всё ещё находятся:")
+    found_after = [item.id for item in sample if item.id != removed_key and table.search(item.id) is not None]
+    print(f"      найдено {len(found_after)} из {len(sample) - 1} ожидаемых записей")
+    print()
+    print("    Пока метки удаления занимают позиции, число проб растёт. «Подчистка»")
+    print("    таблицы (рехеширование) убирает метки и восстанавливает плотность:")
+    start = table.probes
+    for item in sample:
+        table.search(item.id)
+    probes_before = table.probes - start
+    table.resize(table.table_size)
+    start = table.probes
+    for item in sample:
+        table.search(item.id)
+    probes_after = table.probes - start
+    stats = table.statistics()
+    print(f"      поиск всех записей до resize: {probes_before} проб "
+          f"({probes_before / len(sample):.2f} на запись)")
+    print(f"      поиск всех записей после resize: {probes_after} проб "
+          f"({probes_after / len(sample):.2f} на запись)")
+    print(f"      меток удаления после resize: {stats['меток удаления']}, "
+          f"максимальный кластер: {stats['максимальный кластер']}")
+
+
+# ---------------------------------------------------------------------------
+# 7. Рехеширование
+# ---------------------------------------------------------------------------
+
+def show_resize(sample: list[Equipment]) -> None:
+    """Шаг 7. Автоматическое увеличение таблиц."""
+    title("7. РЕХЕШИРОВАНИЕ (RESIZE): АВТОМАТИЧЕСКОЕ УВЕЛИЧЕНИЕ ТАБЛИЦ")
+    chain = ChainingHashTable(table_size=4, hash_func="mix", max_load_factor=1.0)
+    print("    Метод цепочек, порог заполнения 1.0, начальный размер 4 бакета:")
+    for item in sample:
+        before = chain.table_size
+        chain.insert(item)
+        if chain.table_size != before:
+            print(f"      после вставки INV-{item.id:04d} таблица увеличена: "
+                  f"{before} -> {chain.table_size} бакетов")
+    print(f"      итог: бакетов {chain.table_size}, записей {chain.size}, "
+          f"коэффициент заполнения {chain.load_factor:.2f}")
+    print(f"      все записи на месте: "
+          f"{sorted(item.id for item in chain.items()) == sorted(item.id for item in sample)}")
+    print()
+
+    open_table = OpenAddressingHashTable(table_size=8, probe="linear", hash_func="mix", max_load_factor=0.75)
+    print("    Открытая адресация, порог заполнения 0.75, начальный размер 8 позиций:")
+    for item in sample:
+        before = open_table.table_size
+        open_table.insert(item)
+        if open_table.table_size != before:
+            print(f"      после вставки INV-{item.id:04d} таблица увеличена: "
+                  f"{before} -> {open_table.table_size} позиций")
+    print(f"      итог: позиций {open_table.table_size}, записей {open_table.size}, "
+          f"коэффициент заполнения {open_table.load_factor:.2f}")
+    print(f"      все записи на месте: "
+          f"{sorted(item.id for item in open_table.items()) == sorted(item.id for item in sample)}")
+
+
+# ---------------------------------------------------------------------------
+# 8. Влияние коэффициента заполнения
+# ---------------------------------------------------------------------------
+
+def show_load_factor_effect() -> None:
+    """Шаг 8. Влияние коэффициента заполнения на число проб."""
+    title("8. ВЛИЯНИЕ КОЭФФИЦИЕНТА ЗАПОЛНЕНИЯ НА ЧИСЛО ПРОБ (ЛИНЕЙНОЕ ПРОБИРОВАНИЕ)")
+    random.seed(2026)
+    table_size = 101
+    repetitions = 5
+    print(f"    Таблица из {table_size} позиций, линейное пробирование, хеш-функция 'mix'.")
+    print(f"    Для каждого коэффициента заполнения выполнено {repetitions} измерений на разных")
+    print("    наборах ключей; число проб считается при поиске 2000 отсутствующих ключей.")
+    print()
+    rows: list[list[str]] = []
+    for alpha in (0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95):
+        count = int(table_size * alpha)
+        measured_values: list[float] = []
+        for _ in range(repetitions):
+            keys = random.sample(range(100_000, 200_000), count)
+            table = OpenAddressingHashTable(
+                table_size=table_size, probe="linear", hash_func="mix", max_load_factor=1.0
+            )
+            for key in keys:
+                table.insert(Equipment(key, "Техника", "Аудитория 1"))
+            start = table.probes
+            for absent in range(300_000, 302_000):
+                table.search(absent)
+            measured_values.append((table.probes - start) / 2000)
+        measured = sum(measured_values) / len(measured_values)
+        theory = 0.5 * (1.0 + 1.0 / (1.0 - alpha) ** 2)
+        rows.append([f"{alpha:.2f}", f"{count}", f"{measured:.2f}", f"{theory:.2f}"])
+    print_table(["коэф. заполнения", "записей", "проб (измерено)", "проб (теория)"], rows)
+    print()
+    print("    Теоретическая формула для неуспешного поиска: 0.5 * (1 + 1/(1-a)^2).")
+    print("    При приближении к единице число проб растёт лавинообразно, поэтому таблицу")
+    print("    увеличивают заранее, не доводя коэффициент заполнения до 1.")
+
+
+# ---------------------------------------------------------------------------
+# 9. Сводка по сложностям
+# ---------------------------------------------------------------------------
+
+def show_summary() -> None:
+    """Шаг 9. Сводка по сложностям."""
+    title("9. СВОДКА ПО СЛОЖНОСТЯМ")
+    rows = [
+        ["операция", "метод цепочек", "открытая адресация"],
+        ["вставка", "O(1) в среднем", "O(1) в среднем"],
+        ["поиск", "O(1 + a) в среднем", "O(1/(1-a)) в среднем"],
+        ["удаление", "O(1 + a) в среднем", "O(1/(1-a)) в среднем"],
+        ["худший случай", "O(n)", "O(n)"],
+        ["память", "O(m + n)", "O(m)"],
+    ]
+    print_table(rows[0], rows[1:])
+    print()
+    print("    a - коэффициент заполнения (n / m).")
+    print("    При a <= 0.75 обе стратегии дают практически константное время операций.")
+    print("    Метод цепочек не требует меток удаления и допускает a > 1, но тратит")
+    print("    дополнительную память на узлы цепочек.")
+    print("    Открытая адресация экономна по памяти, но требует tombstone и")
+    print("    рехеширования при росте коэффициента заполнения.")
+
+
+def main() -> None:
+    """Точка входа: последовательный прогон всех демонстрационных шагов."""
+    sample = make_sample_equipment()
+    show_domain(sample)
+    show_hash_functions(sample)
+    show_collisions(sample)
+    show_chaining(sample)
+    show_open_addressing(sample)
+    show_tombstone(sample)
+    show_resize(sample)
+    show_load_factor_effect()
+    show_summary()
+    print()
+    print("=" * 78)
+    print("ДЕМОНСТРАЦИЯ ЗАВЕРШЕНА")
+    print("=" * 78)
+
+
+if __name__ == "__main__":
+    main()
+
+</script>
+<!-- /run-block -->
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="col-title">Задания</div>
+            <p><a href="dispatcher.html">Диспетчер заявок</a></p>
+            <p><a href="registry.html">Реестр оборудования</a></p>
+          </div>
+          <div>
+            <div class="col-title">Графы и динамика</div>
+            <p><a href="graphs.html">Маршруты кампуса</a></p>
+            <p><a href="dynamic.html">Динамическое программирование</a></p>
+          </div>
+          <div>
+            <div class="col-title">Код</div>
+            <p><a href="../02_equipment_registry/main.py">02_equipment_registry</a></p>
+            <p><a href="../02_equipment_registry/hash_table.py">hash_table.py</a></p>
+          </div>
+          <div>
+            <div class="col-title">Запуск</div>
+            <p class="mono mono-light">python main.py</p>
+            <p class="mono mono-light">python -m unittest test_registry</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/viz.js"></script>
+    <script src="assets/registry.js"></script>
+      <script src="assets/runner.js"></script>
+  </body>
+</html>

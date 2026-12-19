@@ -1,0 +1,46 @@
+test_memoization_matches_tabulation (test_dp.TestChange.test_memoization_matches_tabulation) ... ok
+test_min_cost_known (test_dp.TestChange.test_min_cost_known) ... ok
+test_min_cost_prefers_expensive_but_rare_nominal (test_dp.TestChange.test_min_cost_prefers_expensive_but_rare_nominal) ... ok
+test_min_count_known (test_dp.TestChange.test_min_count_known) ... ok
+test_plan_sums_to_amount (test_dp.TestChange.test_plan_sums_to_amount) ... ok
+test_unreachable_amount (test_dp.TestChange.test_unreachable_amount) ... ok
+test_distance_is_symmetric (test_dp.TestEditDistance.test_distance_is_symmetric) ... ok
+test_empty_and_identical (test_dp.TestEditDistance.test_empty_and_identical) ... ok
+test_known_examples (test_dp.TestEditDistance.test_known_examples) ... ok
+test_memoization_matches_tabulation (test_dp.TestEditDistance.test_memoization_matches_tabulation) ... ok
+test_boundary_values (test_dp.TestFibonacci.test_boundary_values) ... ok
+test_fast_doubling_matches_tabulation (test_dp.TestFibonacci.test_fast_doubling_matches_tabulation) ... ok
+test_fast_variants_agree_on_huge_index (test_dp.TestFibonacci.test_fast_variants_agree_on_huge_index) ... ok
+test_known_values (test_dp.TestFibonacci.test_known_values) ... ok
+test_large_value (test_dp.TestFibonacci.test_large_value) ... ok
+test_matrix_matches_tabulation (test_dp.TestFibonacci.test_matrix_matches_tabulation) ... ok
+test_memoization_matches_tabulation (test_dp.TestFibonacci.test_memoization_matches_tabulation) ... ok
+test_negative_index_raises (test_dp.TestFibonacci.test_negative_index_raises) ... ok
+test_classic_example (test_dp.TestKnapsack.test_classic_example) ... ok
+test_empty_items_and_zero_capacity (test_dp.TestKnapsack.test_empty_items_and_zero_capacity) ... ok
+test_memoization_matches_tabulation (test_dp.TestKnapsack.test_memoization_matches_tabulation) ... ok
+test_mismatched_lengths_raise (test_dp.TestKnapsack.test_mismatched_lengths_raise) ... ok
+test_reconstructed_solution_is_valid (test_dp.TestKnapsack.test_reconstructed_solution_is_valid) ... ok
+test_too_heavy_items_are_skipped (test_dp.TestKnapsack.test_too_heavy_items_are_skipped) ... ok
+test_classic_example (test_dp.TestLCS.test_classic_example) ... ok
+test_empty_and_single (test_dp.TestLCS.test_empty_and_single) ... ok
+test_equal_strings (test_dp.TestLCS.test_equal_strings) ... ok
+test_memoization_matches_tabulation (test_dp.TestLCS.test_memoization_matches_tabulation) ... ok
+test_reconstructed_sequence_is_common (test_dp.TestLCS.test_reconstructed_sequence_is_common) ... ok
+test_all_variants_agree_on_random_data (test_dp.TestLIS.test_all_variants_agree_on_random_data) ... ok
+test_empty_and_single (test_dp.TestLIS.test_empty_and_single) ... ok
+test_known_example (test_dp.TestLIS.test_known_example) ... ok
+test_recovered_sequence_is_valid (test_dp.TestLIS.test_recovered_sequence_is_valid) ... ok
+test_strictly_increasing_and_decreasing (test_dp.TestLIS.test_strictly_increasing_and_decreasing) ... ok
+test_cache_is_used (test_dp.TestMemoDecorator.test_cache_is_used) ... ok
+test_clear_caches_resets_counters (test_dp.TestMemoDecorator.test_clear_caches_resets_counters) ... ok
+test_memoized_result_equals_plain_function (test_dp.TestMemoDecorator.test_memoized_result_equals_plain_function) ... ok
+test_empty_and_single (test_dp.TestPalindromePartition.test_empty_and_single) ... ok
+test_known_examples (test_dp.TestPalindromePartition.test_known_examples) ... ok
+test_memoization_matches_tabulation (test_dp.TestPalindromePartition.test_memoization_matches_tabulation) ... ok
+test_partition_is_consistent (test_dp.TestPalindromePartition.test_partition_is_consistent) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.031s
+
+OK

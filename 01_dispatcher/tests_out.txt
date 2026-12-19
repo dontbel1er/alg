@@ -1,0 +1,35 @@
+t_delete_leaf_single_and_two_children (test_dispatcher.TestTaskRequirements.test_delete_leaf_single_and_two_children)
+��������� ����, ���� � ����� �������� � ���� � ����� ���������. ... ok
+test_delete_missing_node_keeps_tree (test_dispatcher.TestTaskRequirements.test_delete_missing_node_keeps_tree)
+�������� �������������� ���� �� ������ ������. ... ok
+test_heap_sort_in_place (test_dispatcher.TestTaskRequirements.test_heap_sort_in_place)
+���������� ����� ��� �� ����� � ��� ����������� ������� ������. ... ok
+test_heap_sort_key_is_priority_then_id (test_dispatcher.TestTaskRequirements.test_heap_sort_key_is_priority_then_id)
+���� ��������� - (���������, �������������). ... ok
+test_inorder_matches_task (test_dispatcher.TestTaskRequirements.test_inorder_matches_task)
+������������ ����� ��������� � ����������� �����������. ... ok
+test_insert_rejects_duplicate (test_dispatcher.TestTaskRequirements.test_insert_rejects_duplicate)
+������� insert ��������� ������������� �������������. ... ok
+test_level_order_matches_task (test_dispatcher.TestTaskRequirements.test_level_order_matches_task)
+��������� ����� ��������� � ����������� �����������. ... ok
+test_postorder_matches_task (test_dispatcher.TestTaskRequirements.test_postorder_matches_task)
+�������� ����� ��������� � ����������� �����������. ... ok
+test_preorder_matches_task (test_dispatcher.TestTaskRequirements.test_preorder_matches_task)
+������ ����� ��������� � ����������� �����������. ... ok
+test_search_missing_request (test_dispatcher.TestTaskRequirements.test_search_missing_request)
+������������� ������ �� �������, ���� ������������� ����� �� ����. ... ok
+test_search_returns_path (test_dispatcher.TestTaskRequirements.test_search_returns_path)
+����� ���������� ������ � ���� ������������� ���������������. ... ok
+test_stage_4_sequence (test_dispatcher.TestTaskRequirements.test_stage_4_sequence)
+�������� ����� 4 �������� � ������������ ��������� ������. ... ok
+test_task_requests_match_task (test_dispatcher.TestTaskRequirements.test_task_requests_match_task)
+�������� ����� ��������� � �������� (15 ������). ... ok
+test_validate_bst (test_dispatcher.TestTaskRequirements.test_validate_bst)
+�������� ������ ������������� ��������� ���. ... ok
+test_validate_bst_detects_broken_tree (test_dispatcher.TestTaskRequirements.test_validate_bst_detects_broken_tree)
+validate_bst ��������� �� ������, � �� ������ ������ ��������. ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.005s
+
+OK

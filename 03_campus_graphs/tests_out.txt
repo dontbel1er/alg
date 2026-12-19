@@ -1,0 +1,49 @@
+test_bellman_ford_path_weight (test_graphs.TestBellmanFord.test_bellman_ford_path_weight) ... ok
+test_negative_cycle_is_detected (test_graphs.TestBellmanFord.test_negative_cycle_is_detected) ... ok
+test_negative_cycle_makes_distances_unreliable (test_graphs.TestBellmanFord.test_negative_cycle_makes_distances_unreliable) ... ok
+test_negative_edge_without_cycle (test_graphs.TestBellmanFord.test_negative_edge_without_cycle) ... ok
+test_dijkstra_matches_bellman_ford (test_graphs.TestDijkstra.test_dijkstra_matches_bellman_ford) ... ok
+test_known_distances (test_graphs.TestDijkstra.test_known_distances) ... ok
+test_path_weight_equals_distance (test_graphs.TestDijkstra.test_path_weight_equals_distance) ... ok
+test_unreachable_vertex_has_infinite_distance (test_graphs.TestDijkstra.test_unreachable_vertex_has_infinite_distance) ... ok
+test_all_pairs_paths_cover_every_pair (test_graphs.TestFloydWarshall.test_all_pairs_paths_cover_every_pair) ... ok
+test_diagonal_is_zero (test_graphs.TestFloydWarshall.test_diagonal_is_zero) ... ok
+test_distance_matrix_is_symmetric (test_graphs.TestFloydWarshall.test_distance_matrix_is_symmetric) ... ok
+test_eccentricity_and_diameter (test_graphs.TestFloydWarshall.test_eccentricity_and_diameter) ... ok
+test_matches_dijkstra_from_every_vertex (test_graphs.TestFloydWarshall.test_matches_dijkstra_from_every_vertex) ... ok
+test_path_reconstruction_sum_equals_distance (test_graphs.TestFloydWarshall.test_path_reconstruction_sum_equals_distance) ... ok
+test_predecessor_matrix_links_path (test_graphs.TestFloydWarshall.test_predecessor_matrix_links_path) ... ok
+test_shortest_paths_in_dag_match_floyd (test_graphs.TestFloydWarshall.test_shortest_paths_in_dag_match_floyd) ... ok
+test_dsu_behaviour (test_graphs.TestMinimumSpanningTree.test_dsu_behaviour) ... ok
+test_kruskal_and_prim_weights_are_equal (test_graphs.TestMinimumSpanningTree.test_kruskal_and_prim_weights_are_equal) ... ok
+test_mst_edges_are_taken_in_ascending_weight (test_graphs.TestMinimumSpanningTree.test_mst_edges_are_taken_in_ascending_weight) ... ok
+test_mst_has_correct_number_of_edges (test_graphs.TestMinimumSpanningTree.test_mst_has_correct_number_of_edges) ... ok
+test_mst_is_a_spanning_tree (test_graphs.TestMinimumSpanningTree.test_mst_is_a_spanning_tree) ... ok
+test_mst_weight_matches_reference_implementation (test_graphs.TestMinimumSpanningTree.test_mst_weight_matches_reference_implementation) ... ok
+test_add_edge_rejects_unknown_vertices_and_loops (test_graphs.TestModel.test_add_edge_rejects_unknown_vertices_and_loops) ... ok
+test_campus_graph_shape (test_graphs.TestModel.test_campus_graph_shape) ... ok
+test_edge_kinds_are_present (test_graphs.TestModel.test_edge_kinds_are_present) ... ok
+test_vertex_and_edge_repr (test_graphs.TestModel.test_vertex_and_edge_repr) ... ok
+test_weights_are_positive_and_varied (test_graphs.TestModel.test_weights_are_positive_and_varied) ... ok
+test_degree_and_neighbors (test_graphs.TestRepresentations.test_degree_and_neighbors) ... ok
+test_format_helpers_produce_text (test_graphs.TestRepresentations.test_format_helpers_produce_text) ... ok
+test_has_edge_and_weight (test_graphs.TestRepresentations.test_has_edge_and_weight) ... ok
+test_matrix_and_adjacency_list_are_consistent (test_graphs.TestRepresentations.test_matrix_and_adjacency_list_are_consistent) ... ok
+test_matrix_is_symmetric_for_undirected_graph (test_graphs.TestRepresentations.test_matrix_is_symmetric_for_undirected_graph) ... ok
+test_parallel_edges_use_minimum_weight (test_graphs.TestRepresentations.test_parallel_edges_use_minimum_weight) ... ok
+test_rebuild_does_not_change_content (test_graphs.TestRepresentations.test_rebuild_does_not_change_content) ... ok
+test_cycle_is_detected (test_graphs.TestTopologicalSort.test_cycle_is_detected) ... ok
+test_sort_on_dag (test_graphs.TestTopologicalSort.test_sort_on_dag) ... ok
+test_sort_on_simple_dag (test_graphs.TestTopologicalSort.test_sort_on_simple_dag) ... ok
+test_topological_sort_requires_directed_graph (test_graphs.TestTopologicalSort.test_topological_sort_requires_directed_graph) ... ok
+test_bfs_and_dfs_visit_all_vertices (test_graphs.TestTraversals.test_bfs_and_dfs_visit_all_vertices) ... ok
+test_bfs_from_unreachable_component (test_graphs.TestTraversals.test_bfs_from_unreachable_component) ... ok
+test_bfs_order (test_graphs.TestTraversals.test_bfs_order) ... ok
+test_campus_graph_is_connected (test_graphs.TestTraversals.test_campus_graph_is_connected) ... ok
+test_connected_components (test_graphs.TestTraversals.test_connected_components) ... ok
+test_dfs_order (test_graphs.TestTraversals.test_dfs_order) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.026s
+
+OK

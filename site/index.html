@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Итоговая работа по разделам курса</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">Итоговая работа</a>
+      <a class="nav-link" href="dispatcher.html">Диспетчер заявок</a>
+      <a class="nav-link" href="registry.html">Реестр оборудования</a>
+      <a class="nav-link" href="graphs.html">Маршруты кампуса</a>
+      <a class="nav-link" href="dynamic.html">Динамика</a>
+    </nav>
+
+    <header class="band band-dark band-rounded">
+      <div class="container">
+        <span class="tag tag-light">Алгоритмы и структуры данных</span>
+        <h1 style="margin: 24px 0 0; max-width: 16ch">
+          Итоговая работа по всем разделам
+        </h1>
+        <p class="lead lead-light" style="margin: 24px 0 0">
+          Четыре практических задания: бинарное дерево поиска с двоичной кучей,
+          хеш-таблицы реестра, графы кампуса и динамическое программирование.
+          На каждой странице показано, как алгоритмы работают на исходных данных
+          из задания.
+        </p>
+      </div>
+    </header>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="grid-4">
+          <article class="card">
+            <span class="tag">Задание 1</span>
+            <h3 style="margin-top: 16px">Диспетчер заявок</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Бинарное дерево поиска для заявок службы поддержки, максимальная
+              двоичная куча по приоритету и сортировка кучей для итогового
+              отчёта.
+            </p>
+            <p style="margin: 20px 0 0">
+              <a class="link-mono" href="dispatcher.html">Открыть</a>
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Задание 2</span>
+            <h3 style="margin-top: 16px">Реестр оборудования</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Хеш-таблицы: метод цепочек и открытая адресация с линейным,
+              квадратичным и двойным хешированием.
+            </p>
+            <p style="margin: 20px 0 0">
+              <a class="link-mono" href="registry.html">Открыть</a>
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Задание 3</span>
+            <h3 style="margin-top: 16px">Маршруты кампуса</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Сеть маршрутов: представления графа, обходы, степени, Дейкстра,
+              Беллман-Форд, Флойд-Уоршелл, минимальный остов.
+            </p>
+            <p style="margin: 20px 0 0">
+              <a class="link-mono" href="graphs.html">Открыть</a>
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Задание 4</span>
+            <h3 style="margin-top: 16px">Динамика</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Динамическое программирование: рекурсия с мемоизацией и
+              итеративная таблица, задачи на клеточном поле.
+            </p>
+            <p style="margin: 20px 0 0">
+              <a class="link-mono" href="dynamic.html">Открыть</a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Что внутри</span>
+            <h2 style="margin-top: 16px">
+              Каждая страница показывает алгоритм на исходных данных задания
+            </h2>
+          </div>
+          <p class="lead">
+            Исходные наборы взяты из задания: 15 заявок службы поддержки,
+            9 единиц оборудования, граф из 7 вершин и 13 рёбер, клеточное поле.
+            Все числа совпадают с контрольными результатами из ТЗ.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card card-plain">
+            <h3>Исходные данные</h3>
+            <p class="small" style="margin: 12px 0 0">
+              В каждой задаче используется тот набор, который задан в ТЗ, а не
+              произвольный демонстрационный. Это позволяет сверить вывод
+              программы с эталоном преподавателя.
+            </p>
+          </article>
+          <article class="card card-plain">
+            <h3>Контрольные результаты</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Рядом с каждой визуализацией стоит значение из задания: обходы
+              дерева, степени вершин, веса маршрутов, массив кучи.
+            </p>
+          </article>
+          <article class="card card-plain">
+            <h3>Код</h3>
+            <p class="small" style="margin: 12px 0 0">
+              Реализация на Python 3.11 из стандартной библиотеки. Сборка
+              данных, запуск демонстраций и тестов описаны в README.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-blue band-rounded">
+      <div class="container">
+        <div class="grid-4">
+          <div class="stat">
+            <span class="num">208</span>
+            <span class="cap">автотестов</span>
+          </div>
+          <div class="stat">
+            <span class="num">4</span>
+            <span class="cap">задания</span>
+          </div>
+          <div class="stat">
+            <span class="num">15</span>
+            <span class="cap">заявок в дереве</span>
+          </div>
+          <div class="stat">
+            <span class="num">13</span>
+            <span class="cap">рёбер в графе</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="col-title">Задания</div>
+            <p><a href="dispatcher.html">Диспетчер заявок</a></p>
+            <p><a href="registry.html">Реестр оборудования</a></p>
+          </div>
+          <div>
+            <div class="col-title">Графы и динамика</div>
+            <p><a href="graphs.html">Маршруты кампуса</a></p>
+            <p><a href="dynamic.html">Динамическое программирование</a></p>
+          </div>
+          <div>
+            <div class="col-title">Код</div>
+            <p><a href="../01_dispatcher/main.py">01_dispatcher</a></p>
+            <p><a href="../02_equipment_registry/main.py">02_equipment_registry</a></p>
+          </div>
+          <div>
+            <div class="col-title">Запуск</div>
+            <p class="mono mono-light">bash run_all.sh</p>
+            <p class="mono mono-light">python main.py</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

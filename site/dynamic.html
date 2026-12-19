@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Динамическое программирование: клеточное поле</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">Итоговая работа</a>
+      <a class="nav-link" href="dispatcher.html">Диспетчер заявок</a>
+      <a class="nav-link" href="registry.html">Реестр оборудования</a>
+      <a class="nav-link" href="graphs.html">Маршруты кампуса</a>
+      <a class="nav-link" href="dynamic.html">Динамика</a>
+    </nav>
+
+    <header class="band band-dark band-rounded">
+      <div class="container">
+        <span class="tag tag-light">Задание 4. Динамическое программирование</span>
+        <h1 style="margin: 24px 0 0; max-width: 15ch">
+          Рекурсия с мемоизацией и таблица
+        </h1>
+        <p class="lead lead-light" style="margin: 24px 0 0">
+          Задачи на клеточном поле: подсчёт числа маршрутов и поиск маршрута
+          минимального веса. Обе задачи решены двумя способами, результаты
+          сверяются между собой и с полным перебором.
+        </p>
+      </div>
+    </header>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Принцип</span>
+            <h2 style="margin-top: 16px">Состояние и переход</h2>
+          </div>
+          <p class="lead">
+            Задача разбивается на подзадачи, ответ выражается через них
+            рекуррентной формулой. Решается не задача целиком, а таблица
+            состояний.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-plain">
+            <div class="mono">Задача 2: число маршрутов</div>
+            <p class="small" style="margin: 12px 0 0">
+              Движение по полю разрешено вправо и вниз. Число маршрутов в
+              клетку равно сумме маршрутов сверху и слева. База: dp[0][0] равно
+              1. Формула равна биномиальному коэффициенту.
+            </p>
+          </article>
+          <article class="card card-plain">
+            <div class="mono">Задача 3: маршрут минимального веса</div>
+            <p class="small" style="margin: 12px 0 0">
+              В клетках записаны натуральные числа, это цена посещения.
+              Стоимость клетки равна её значению плюс минимум из трёх
+              вариантов: сверху, слева и по диагонали справа вниз.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Задача 2</span>
+            <h2 style="margin-top: 16px">Таблица числа маршрутов</h2>
+          </div>
+          <p class="lead">
+            Значения заполняются сверху вниз, по строкам. Число маршрутов
+            растёт от левого верхнего угла.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="grid-size">Размер поля n на m</label>
+          <input class="input" id="grid-size" type="text" value="5" />
+          <button class="btn" id="grid-btn" type="button">Построить</button>
+        </div>
+
+        <div class="viz" id="grid-box" style="margin-top: 24px"></div>
+        <p class="small" id="grid-info" style="margin: 16px 0 0"></p>
+      </div>
+    </section>
+
+    <section class="band band-dark band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag tag-light">Задача 3</span>
+            <h2 style="margin-top: 16px">Маршрут минимального веса</h2>
+          </div>
+          <p class="lead lead-light">
+            Поле со случайными весами. Можно включить и выключить диагональное
+            движение и сравнить стоимость маршрута с полным перебором всех
+            вариантов.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="cost-size">Размер поля</label>
+          <input class="input" id="cost-size" type="text" value="5" />
+          <button class="btn btn-outline-dark" id="cost-btn" type="button">
+            Построить
+          </button>
+          <button class="btn btn-outline-dark" id="diag-btn" type="button">
+            Диагональ включена
+          </button>
+        </div>
+
+        <div class="viz viz-dark" id="cost-box" style="margin-top: 24px"></div>
+        <p class="small" id="cost-info" style="margin: 16px 0 0; color: #babec4"></p>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Сравнение</span>
+            <h2 style="margin-top: 16px">Мемоизация и таблица</h2>
+          </div>
+          <p class="lead">
+            Рекурсия с мемоизацией записывает формулу буквально, а кэш
+            сохраняет результат каждой подзадачи. Итеративная таблица явно
+            создаёт таблицу и заполняет её в топологическом порядке.
+          </p>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 24px">
+          <button class="btn" type="button" id="compare-btn">
+            Сравнить на поле 8 на 8
+          </button>
+        </div>
+        <div id="compare-table"></div>
+      </div>
+    </section>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Другие задачи</span>
+            <h2 style="margin-top: 16px">Что ещё решено</h2>
+          </div>
+          <p class="lead">
+            В работе закрыто семь классических задач динамики, для каждой
+            написаны оба подхода и измерено время.
+          </p>
+        </div>
+        <div id="tasks-table"></div>
+      </div>
+    </section>
+
+    
+    <!-- run-block -->
+    <section class="band band-rounded" data-run-scope="04_dynamic_programming">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Запуск</span>
+            <h2 style="margin-top: 16px">Программа целиком</h2>
+          </div>
+          <p class="lead">Семь классических задач с обоими подходами из папки 04_dynamic_programming. Кнопка выполняет настоящий Python из исходников
+            задания прямо в браузере: те же файлы, что лежат в папке.</p>
+        </div>
+        <div class="btn-row" style="margin-bottom: 16px">
+          <button class="btn" type="button" data-run="main.py" data-run-key="04_dynamic_programming">
+            Запустить задачи по динамике
+          </button>
+        </div>
+        <p class="run-status" data-run-status data-run-key="04_dynamic_programming">
+          Python загрузится при первом запуске.
+        </p>
+        <div class="run-term">
+          <pre data-run-out data-run-key="04_dynamic_programming"></pre>
+        </div>
+        <div class="chip-row" style="margin-top: 16px">
+          <span class="chip">04_dynamic_programming/dp_common.py</span>
+          <span class="chip">04_dynamic_programming/memoization.py</span>
+          <span class="chip">04_dynamic_programming/tabulation.py</span>
+          <span class="chip">04_dynamic_programming/compare.py</span>
+          <span class="chip">04_dynamic_programming/main.py</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-rounded" data-run-scope="05_grid_dp_tasks">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Запуск</span>
+            <h2 style="margin-top: 16px">Программа целиком</h2>
+          </div>
+          <p class="lead">Число маршрутов и маршрут минимального веса из папки 05_grid_dp_tasks. Кнопка выполняет настоящий Python из исходников
+            задания прямо в браузере: те же файлы, что лежат в папке.</p>
+        </div>
+        <div class="btn-row" style="margin-bottom: 16px">
+          <button class="btn" type="button" data-run="main.py" data-run-key="05_grid_dp_tasks">
+            Запустить задачи с клеточным полем
+          </button>
+        </div>
+        <p class="run-status" data-run-status data-run-key="05_grid_dp_tasks">
+          Python загрузится при первом запуске.
+        </p>
+        <div class="run-term">
+          <pre data-run-out data-run-key="05_grid_dp_tasks"></pre>
+        </div>
+        <div class="chip-row" style="margin-top: 16px">
+          <span class="chip">05_grid_dp_tasks/task2_paths.py</span>
+          <span class="chip">05_grid_dp_tasks/task3_min_path.py</span>
+          <span class="chip">05_grid_dp_tasks/main.py</span>
+        </div>
+      </div>
+    </section>
+
+<script type="text/x-python" data-file="04_dynamic_programming/dp_common.py" data-name="dp_common.py">
+"""Общие вспомогательные элементы для задач динамического программирования.
+
+Модуль содержит то, что одинаково нужно и рекурсивной (сверху вниз), и
+итеративной (снизу вверх) реализациям:
+
+    * DPStats       - счётчики вычислений для сравнения двух подходов;
+    * record_stats()- запись накопленных счётчиков в объект статистики;
+    * IdentityKey   - ключ кэша мемоизации с быстрым хешем;
+    * is_palindrome() - проверка палиндромности подстроки;
+    * INF           - условная бесконечность для задач минимизации.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+INF = 10 ** 18
+"""Условная бесконечность: заведомо больше любой разумной стоимости."""
+
+
+class DPStats:
+    """Счётчики вычислений при решении задачи динамикой.
+
+    Атрибуты:
+        calls:       число вызовов рекурсивной функции (вместе с попаданиями в кэш);
+        hits:        число вызовов, обслуженных из кэша (без нового вычисления);
+        misses:      число вычислений подзадач «с нуля» (по сути размер кэша);
+        comparisons: число сравнений, выполненных в переходах.
+    """
+
+    __slots__ = ("calls", "hits", "misses", "comparisons")
+
+    def __init__(self) -> None:
+        self.calls = 0
+        self.hits = 0
+        self.misses = 0
+        self.comparisons = 0
+
+    def reset(self) -> None:
+        """Обнулить все счётчики (нужно перед каждым измерением времени)."""
+        self.calls = 0
+        self.hits = 0
+        self.misses = 0
+        self.comparisons = 0
+
+    @property
+    def computed(self) -> int:
+        """Число вычисленных подзадач (синоним misses)."""
+        return self.misses
+
+    def __repr__(self) -> str:
+        return (
+            f"DPStats(calls={self.calls}, hits={self.hits}, "
+            f"misses={self.misses}, comparisons={self.comparisons})"
+        )
+
+
+def record_stats(stats: DPStats | None, states: int = 0, comparisons: int = 0) -> None:
+    """Записать счётчики в объект статистики (если он передан).
+
+    Args:
+        stats:       объект счётчиков; None - запись пропускается;
+        states:      число вычисленных состояний (ячеек таблицы);
+        comparisons: число сравнений в переходах.
+    """
+    if stats is None:
+        return
+    stats.misses += states
+    stats.comparisons += comparisons
+
+
+class IdentityKey:
+    """Ключ кэша мемоизации для состояний вида «последовательность + индекс».
+
+    Хеш вычисляется один раз при создании ключа, а сравнение выполняется по
+    идентичности последовательности. Поэтому обращение к кэшу не требует
+    повторного хеширования всей последовательности (для кортежа из n чисел
+    это стоило бы O(n) на каждый вызов).
+
+    Атрибуты:
+        sequence: последовательность, к которой относится состояние;
+        index:    номер состояния внутри последовательности.
+    """
+
+    __slots__ = ("sequence", "index", "_hash")
+
+    def __init__(self, sequence: Any, index: int) -> None:
+        self.sequence = sequence
+        self.index = index
+        self._hash = hash((id(sequence), index))
+
+    def __hash__(self) -> int:
+        return self._hash
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, IdentityKey):
+            return NotImplemented
+        return self.index == other.index and self.sequence is other.sequence
+
+    def __repr__(self) -> str:
+        return f"IdentityKey(index={self.index})"
+
+
+def is_palindrome(text: str, left: int, right: int) -> bool:
+    """Проверить, является ли срез text[left..right] палиндромом.
+
+    Сравнение идёт от краёв к центру, поэтому проверка занимает
+    O(right - left + 1) операций.
+    """
+    while left < right:
+        if text[left] != text[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+</script>
+<script type="text/x-python" data-file="04_dynamic_programming/memoization.py" data-name="memoization.py">
+"""Рекурсия с мемоизацией - подход «сверху вниз» (top-down).
+
+Каждая задача решена рекурсивной функцией, результаты подзадач запоминаются
+в кэше декоратора @memo. Подход повторяет структуру математической
+рекуррентной формулы почти буквально, поэтому удобен как «черновик» решения:
+формула пишется сразу, а кэш не даёт считать одну и ту же подзадачу дважды.
+
+Состав модуля:
+    * задача 1 - числа Фибоначчи: линейное вычисление и быстрое удвоение;
+    * задача 2 - наибольшая общая подпоследовательность (НОП);
+    * задача 3 - редакционное расстояние (Левенштейн);
+    * задача 4 - рюкзак 0/1 с восстановлением выбранных предметов;
+    * задача 5 - размен суммы: минимум стоимости и минимум числа монет;
+    * задача 6 - наибольшая возрастающая подпоследовательность (НВП);
+    * задача 7 - минимальное число разрезов строки на палиндромы.
+"""
+
+from __future__ import annotations
+
+import functools
+from typing import Any, Callable, Sequence
+
+from dp_common import INF, DPStats, IdentityKey, is_palindrome
+
+__all__ = [
+    "memo",
+    "clear_caches",
+    "fib_memo",
+    "fib_fast_memo",
+    "lcs_length_memo",
+    "lcs_sequence_memo",
+    "edit_distance_memo",
+    "knapsack_memo",
+    "min_cost_change_memo",
+    "min_coins_count_memo",
+    "coin_change_plan_memo",
+    "lis_length_memo",
+    "lis_sequence_memo",
+    "min_palindrome_cuts_memo",
+    "palindrome_partition_memo",
+]
+
+# Все обёртки, созданные декоратором @memo: по ним удобно сбрасывать кэши.
+_MEMOIZED: list[Callable[..., Any]] = []
+
+
+def memo(
+    func: Callable[..., Any] | None = None,
+    *,
+    key: Callable[..., Any] | None = None,
+) -> Callable[..., Any]:
+    """Декоратор мемоизации: запоминает результат функции по набору аргументов.
+
+    Аргументы:
+        func: функция, которую нужно закешировать (для использования как
+            @memo без скобок);
+        key: необязательная функция построения ключа кэша. По умолчанию ключом
+            служит кортеж позиционных аргументов. Свой key нужен, когда в
+            состояние входит длинная последовательность: её хеширование при
+            каждом обращении к кэшу линейно по длине.
+
+    Возвращает обёртку с дополнительными атрибутами:
+        cache       - словарь кэша;
+        stats       - счётчики DPStats (calls, hits, misses, comparisons);
+        reset()     - очистить кэш и обнулить счётчики;
+        cache_clear()- очистить только кэш.
+
+    Пример:
+        @memo
+        def fib(n: int) -> int:
+            return n if n < 2 else fib(n - 1) + fib(n - 2)
+    """
+
+    def decorate(target: Callable[..., Any]) -> Callable[..., Any]:
+        cache: dict[Any, Any] = {}
+        stats = DPStats()
+
+        @functools.wraps(target)
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            cache_key = key(*args, **kwargs) if key is not None else args
+            stats.calls += 1
+            if cache_key in cache:
+                stats.hits += 1
+                return cache[cache_key]
+            stats.misses += 1
+            result = target(*args, **kwargs)
+            cache[cache_key] = result
+            return result
+
+        def reset() -> None:
+            """Очистить кэш и обнулить счётчики."""
+            cache.clear()
+            stats.reset()
+
+        wrapper.cache = cache  # type: ignore[attr-defined]
+        wrapper.stats = stats  # type: ignore[attr-defined]
+        wrapper.reset = reset  # type: ignore[attr-defined]
+        wrapper.cache_clear = cache.clear  # type: ignore[attr-defined]
+        _MEMOIZED.append(wrapper)
+        return wrapper
+
+    if func is None:
+        return decorate
+    return decorate(func)
+
+
+def clear_caches() -> None:
+    """Очистить кэши и счётчики всех мемоизированных функций модуля."""
+    for wrapper in _MEMOIZED:
+        wrapper.reset()
+
+
+def _proxy(inner: Callable[..., Any], outer: Callable[..., Any]) -> None:
+    """Пробросить кэш и счётчики внутренней функции на публичную обёртку."""
+    outer.stats = inner.stats  # type: ignore[attr-defined]
+    outer.reset = inner.reset  # type: ignore[attr-defined]
+
+
+# ---------------------------------------------------------------------------
+# Задача 1. Числа Фибоначчи
+# ---------------------------------------------------------------------------
+@memo
+def _fib(n: int) -> int:
+    """Число Фибоначчи рекурсией сверху вниз.
+
+    Рекуррентная формула: F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2).
+
+    Без мемоизации дерево вызовов имеет O(2^n) листьев, с мемоизацией
+    вычисляются только n + 1 различных подзадач.
+    """
+    if n <= 1:
+        return n
+    return _fib(n - 1) + _fib(n - 2)
+
+
+def fib_memo(n: int) -> int:
+    """Публичная обёртка: F(n) рекурсией сверху вниз с мемоизацией."""
+    if n < 0:
+        raise ValueError("Индекс Фибоначчи не может быть отрицательным")
+    return _fib(n)
+
+
+_proxy(_fib, fib_memo)
+
+
+@memo
+def _fib_pair(n: int) -> tuple[int, int]:
+    """Пара (F(n), F(n+1)), вычисляемая методом быстрого удвоения.
+
+    Идентичности быстрого удвоения:
+        F(2k)   = F(k) * (2 * F(k+1) - F(k)),
+        F(2k+1) = F(k)^2 + F(k+1)^2.
+
+    Каждый рекурсивный вызов уменьшает аргумент вдвое, поэтому различных
+    подзадач всего O(log n).
+    """
+    if n == 0:
+        return (0, 1)
+    a, b = _fib_pair(n // 2)
+    c = a * (2 * b - a)  # F(2k)
+    d = a * a + b * b  # F(2k+1)
+    if n % 2 == 0:
+        return (c, d)
+    return (d, c + d)
+
+
+def fib_fast_memo(n: int) -> int:
+    """F(n) быстрым удвоением: рекурсия с делением пополам, O(log n) подзадач."""
+    if n < 0:
+        raise ValueError("Индекс Фибоначчи не может быть отрицательным")
+    return _fib_pair(n)[0]
+
+
+_proxy(_fib_pair, fib_fast_memo)
+
+
+# ---------------------------------------------------------------------------
+# Задача 2. Наибольшая общая подпоследовательность
+# ---------------------------------------------------------------------------
+@memo
+def _lcs_length(a: str, b: str, i: int, j: int) -> int:
+    """L(i, j) - длина НОП суффиксов a[i:] и b[j:].
+
+    Формула:
+        L(i, j) = 1 + L(i-1, j-1),          если a[i-1] == b[j-1];
+        L(i, j) = max(L(i-1, j), L(i, j-1)), иначе;
+        L(0, j) = L(i, 0) = 0.
+    """
+    if i == 0 or j == 0:
+        return 0
+    if a[i - 1] == b[j - 1]:
+        _lcs_length.stats.comparisons += 1
+        return 1 + _lcs_length(a, b, i - 1, j - 1)
+    _lcs_length.stats.comparisons += 1
+    up = _lcs_length(a, b, i - 1, j)
+    left = _lcs_length(a, b, i, j - 1)
+    return up if up >= left else left
+
+
+def lcs_length_memo(a: str, b: str) -> int:
+    """Длина наибольшей общей подпоследовательности (рекурсия с мемоизацией)."""
+    return _lcs_length(a, b, len(a), len(b))
+
+
+_proxy(_lcs_length, lcs_length_memo)
+
+
+def lcs_sequence_memo(a: str, b: str) -> str:
+    """Восстановить одну НОП рекурсивным обходом дерева решений.
+
+    Возвращает подпоследовательность, являющуюся общей для a и b.
+    """
+    if not a or not b:
+        return ""
+
+    def build(i: int, j: int, buffer: list[str]) -> None:
+        if i == 0 or j == 0:
+            return
+        if a[i - 1] == b[j - 1]:
+            buffer.append(a[i - 1])
+            build(i - 1, j - 1, buffer)
+            return
+        if _lcs_length(a, b, i - 1, j) >= _lcs_length(a, b, i, j - 1):
+            build(i - 1, j, buffer)
+        else:
+            build(i, j - 1, buffer)
+
+    buffer: list[str] = []
+    build(len(a), len(b), buffer)
+    buffer.reverse()
+    return "".join(buffer)
+
+
+# ---------------------------------------------------------------------------
+# Задача 3. Редакционное расстояние (Левенштейн)
+# ---------------------------------------------------------------------------
+@memo
+def _edit_distance(a: str, b: str, i: int, j: int) -> int:
+    """D(i, j) - минимальное число правок для превращения a[:i] в b[:j].
+
+    Формула:
+        D(i, j) = D(i-1, j-1),                              если a[i-1] == b[j-1];
+        D(i, j) = 1 + min(D(i-1, j), D(i, j-1), D(i-1, j-1)), иначе;
+        D(i, 0) = i (удаления), D(0, j) = j (вставки).
+    """
+    if i == 0:
+        return j
+    if j == 0:
+        return i
+    if a[i - 1] == b[j - 1]:
+        _edit_distance.stats.comparisons += 1
+        return _edit_distance(a, b, i - 1, j - 1)
+    _edit_distance.stats.comparisons += 1
+    delete = _edit_distance(a, b, i - 1, j)  # удаление символа a[i-1]
+    insert = _edit_distance(a, b, i, j - 1)  # вставка символа b[j-1]
+    replace = _edit_distance(a, b, i - 1, j - 1)  # замена символа
+    return 1 + min(delete, insert, replace)
+
+
+def edit_distance_memo(a: str, b: str) -> int:
+    """Редакционное расстояние Левенштейна (рекурсия с мемоизацией)."""
+    return _edit_distance(a, b, len(a), len(b))
+
+
+_proxy(_edit_distance, edit_distance_memo)
+
+
+# ---------------------------------------------------------------------------
+# Задача 4. Рюкзак 0/1
+# ---------------------------------------------------------------------------
+@memo
+def _knapsack_value(
+    weights: tuple[int, ...],
+    values: tuple[int, ...],
+    i: int,
+    capacity: int,
+) -> int:
+    """K(i, c) - максимальная стоимость первых i предметов при вместимости c.
+
+    Формула:
+        K(i, c) = K(i-1, c),                                если w[i-1] > c;
+        K(i, c) = max(K(i-1, c), K(i-1, c-w[i-1]) + v[i-1]), иначе;
+        K(0, c) = 0, K(i, 0) = 0.
+    """
+    if i == 0 or capacity <= 0:
+        return 0
+    if weights[i - 1] > capacity:
+        _knapsack_value.stats.comparisons += 1
+        return _knapsack_value(weights, values, i - 1, capacity)
+    _knapsack_value.stats.comparisons += 1
+    take = values[i - 1] + _knapsack_value(weights, values, i - 1, capacity - weights[i - 1])
+    skip = _knapsack_value(weights, values, i - 1, capacity)
+    return take if take >= skip else skip
+
+
+def knapsack_memo(
+    weights: Sequence[int],
+    values: Sequence[int],
+    capacity: int,
+) -> tuple[int, list[int]]:
+    """Рюкзак 0/1 рекурсией с мемоизацией.
+
+    Returns:
+        (максимальная стоимость, список индексов выбранных предметов).
+    """
+    if len(weights) != len(values):
+        raise ValueError("Списки весов и стоимостей должны иметь одинаковую длину")
+    if capacity < 0:
+        raise ValueError("Вместимость рюкзака не может быть отрицательной")
+    w = tuple(weights)
+    v = tuple(values)
+    n = len(w)
+
+    best = _knapsack_value(w, v, n, capacity)
+
+    # Восстановление: идём от полного набора к пустому, сверяясь с кэшем.
+    chosen: list[int] = []
+    i = n
+    rest = capacity
+    while i > 0:
+        if _knapsack_value(w, v, i, rest) == _knapsack_value(w, v, i - 1, rest):
+            i -= 1
+            continue
+        chosen.append(i - 1)
+        rest -= w[i - 1]
+        i -= 1
+    chosen.reverse()
+    return best, chosen
+
+
+_proxy(_knapsack_value, knapsack_memo)
+
+
+# ---------------------------------------------------------------------------
+# Задача 5. Размен суммы (неограниченное число монет)
+# ---------------------------------------------------------------------------
+@memo
+def _min_cost(coins: tuple[tuple[int, int], ...], amount: int) -> int:
+    """C(a) - минимальная стоимость набора монет на сумму a.
+
+    Формула:
+        C(0) = 0,
+        C(a) = min(cost(c) + C(a - c)) по всем номиналам c <= a;
+        если подходящего разложения нет - INF.
+
+    Монет каждого номинала можно взять сколько угодно, поэтому переход
+    ведёт к меньшей сумме (a - c < a) и допускает повторное использование.
+    """
+    if amount == 0:
+        return 0
+    if amount < 0:
+        return INF
+    best = INF
+    for denomination, cost in coins:
+        if denomination <= amount:
+            _min_cost.stats.comparisons += 1
+            tail = _min_cost(coins, amount - denomination)
+            if tail < INF and tail + cost < best:
+                best = tail + cost
+    return best
+
+
+def min_cost_change_memo(
+    coins: Sequence[tuple[int, int]],
+    amount: int,
+) -> int:
+    """Минимальная стоимость размена суммы (рекурсия с мемоизацией).
+
+    Args:
+        coins: пары (номинал, стоимость одной монеты);
+        amount: сумма, которую нужно набрать.
+    """
+    if amount < 0:
+        raise ValueError("Сумма не может быть отрицательной")
+    return _min_cost(tuple((int(d), int(c)) for d, c in coins), amount)
+
+
+_proxy(_min_cost, min_cost_change_memo)
+
+
+@memo
+def _min_count(denominations: tuple[int, ...], amount: int) -> int:
+    """N(a) - минимальное число монет на сумму a.
+
+    Формула:
+        N(0) = 0,
+        N(a) = 1 + min(N(a - d)) по всем номиналам d <= a;
+        если разложения нет - INF.
+    """
+    if amount == 0:
+        return 0
+    if amount < 0:
+        return INF
+    best = INF
+    for denomination in denominations:
+        if denomination <= amount:
+            _min_count.stats.comparisons += 1
+            tail = _min_count(denominations, amount - denomination)
+            if tail < INF and tail + 1 < best:
+                best = tail + 1
+    return best
+
+
+def min_coins_count_memo(denominations: Sequence[int], amount: int) -> int:
+    """Минимальное число монет для набора суммы (рекурсия с мемоизацией)."""
+    if amount < 0:
+        raise ValueError("Сумма не может быть отрицательной")
+    return _min_count(tuple(int(d) for d in denominations), amount)
+
+
+_proxy(_min_count, min_coins_count_memo)
+
+
+def coin_change_plan_memo(denominations: Sequence[int], amount: int) -> list[int]:
+    """Восстановить набор монет минимального количества (рекурсия по кэшу)."""
+    if amount <= 0:
+        return []
+    denoms = tuple(int(d) for d in denominations)
+    plan: list[int] = []
+    rest = amount
+    while rest > 0:
+        current = _min_count(denoms, rest)
+        if current >= INF:
+            return []
+        for denomination in denoms:
+            if denomination <= rest and _min_count(denoms, rest - denomination) + 1 == current:
+                plan.append(denomination)
+                rest -= denomination
+                break
+        else:  # pragma: no cover - защита от зацикливания
+            return []
+    return plan
+
+
+# ---------------------------------------------------------------------------
+# Задача 6. Наибольшая возрастающая подпоследовательность
+# ---------------------------------------------------------------------------
+@memo(key=lambda values, i: IdentityKey(values, i))
+def _lis_length(values: tuple[int, ...], i: int) -> int:
+    """L(i) - длина наибольшей возрастающей подпоследовательности,
+
+    заканчивающейся элементом values[i].
+
+    Формула:
+        L(i) = 1 + max(L(j)) по всем j < i, для которых values[j] < values[i];
+        при отсутствии таких j - L(i) = 1.
+    """
+    best = 1
+    for j in range(i):
+        _lis_length.stats.comparisons += 1
+        if values[j] < values[i]:
+            candidate = _lis_length(values, j) + 1
+            if candidate > best:
+                best = candidate
+    return best
+
+
+def lis_length_memo(seq: Sequence[int]) -> int:
+    """Длина НВП (рекурсия с мемоизацией, O(n^2))."""
+    values = tuple(seq)
+    _lis_length.reset()  # последовательность сменилась - старые записи не нужны
+    n = len(values)
+    if n == 0:
+        return 0
+    best = 0
+    for i in range(n):
+        candidate = _lis_length(values, i)
+        if candidate > best:
+            best = candidate
+    return best
+
+
+_proxy(_lis_length, lis_length_memo)
+
+
+def lis_sequence_memo(seq: Sequence[int]) -> list[int]:
+    """Восстановить одну НВП по значениям длин, вычисленным рекурсией."""
+    values = tuple(seq)
+    n = len(values)
+    if n == 0:
+        return []
+    lengths = [_lis_length(values, i) for i in range(n)]
+    current = max(range(n), key=lambda i: lengths[i])
+    result: list[int] = []
+    while True:
+        result.append(values[current])
+        predecessor = -1
+        for j in range(current):
+            if values[j] < values[current] and lengths[j] == lengths[current] - 1:
+                predecessor = j
+        if predecessor < 0:
+            break
+        current = predecessor
+    result.reverse()
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Задача 7. Минимальное число разрезов строки на палиндромы
+# ---------------------------------------------------------------------------
+@memo
+def _pal_parts(text: str, i: int) -> int:
+    """P(i) - минимальное число палиндромных кусков для суффикса text[i:].
+
+    Формула:
+        P(len(text)) = 0,
+        P(i) = 1 + min(P(j+1)) по всем j >= i, для которых text[i..j] -
+        палиндром.
+    """
+    if i >= len(text):
+        return 0
+    best = INF
+    for j in range(i, len(text)):
+        _pal_parts.stats.comparisons += 1
+        if is_palindrome(text, i, j):
+            candidate = 1 + _pal_parts(text, j + 1)
+            if candidate < best:
+                best = candidate
+    return best
+
+
+def min_palindrome_cuts_memo(text: str) -> int:
+    """Минимальное число разрезов строки на палиндромы (рекурсия с мемоизацией)."""
+    if not text:
+        return 0
+    return _pal_parts(text, 0) - 1
+
+
+_proxy(_pal_parts, min_palindrome_cuts_memo)
+
+
+def palindrome_partition_memo(text: str) -> list[str]:
+    """Восстановить разбиение строки на минимальное число палиндромов."""
+    if not text:
+        return []
+    parts: list[str] = []
+    i = 0
+    while i < len(text):
+        best_j = -1
+        best_value = INF
+        for j in range(i, len(text)):
+            if is_palindrome(text, i, j):
+                candidate = 1 + _pal_parts(text, j + 1)
+                if candidate < best_value:
+                    best_value = candidate
+                    best_j = j
+        if best_j < 0:  # pragma: no cover - единственный символ всегда палиндром
+            break
+        parts.append(text[i : best_j + 1])
+        i = best_j + 1
+    return parts
+
+</script>
+<script type="text/x-python" data-file="04_dynamic_programming/tabulation.py" data-name="tabulation.py">
+"""Итеративная динамика - подход «снизу вверх» (bottom-up).
+
+Все подзадачи вычисляются в таблице в топологическом порядке: значение
+состояния вычисляется только после того, как посчитаны все состояния, от
+которых оно зависит. Рекурсия и вызовы функций при этом исчезают, а
+время работы и расход памяти становятся предсказуемыми.
+
+Состав модуля повторяет модуль memoization.py:
+    * задача 1 - числа Фибоначчи: линейное вычисление и возведение матрицы;
+    * задача 2 - наибольшая общая подпоследовательность (НОП);
+    * задача 3 - редакционное расстояние (Левенштейн);
+    * задача 4 - рюкзак 0/1 с восстановлением выбранных предметов;
+    * задача 5 - размен суммы: минимум стоимости и минимум числа монет;
+    * задача 6 - наибольшая возрастающая подпоследовательность (НВП);
+    * задача 7 - минимальное число разрезов строки на палиндромы.
+
+Функции, время работы которых измеряется, принимают необязательный
+параметр stats - объект DPStats, в который записываются счётчики
+вычисленных состояний и сравнений.
+"""
+
+from __future__ import annotations
+
+from typing import Sequence
+
+from dp_common import INF, DPStats, is_palindrome, record_stats
+
+__all__ = [
+    "fib_tab",
+    "fib_matrix_tab",
+    "lcs_length_tab",
+    "lcs_sequence_tab",
+    "edit_distance_tab",
+    "knapsack_tab",
+    "min_cost_change_tab",
+    "min_coins_count_tab",
+    "coin_change_plan_tab",
+    "lis_length_tab",
+    "lis_sequence_tab",
+    "lis_length_fast",
+    "lis_sequence_fast",
+    "min_palindrome_cuts_tab",
+    "palindrome_partition_tab",
+]
+
+
+# ---------------------------------------------------------------------------
+# Задача 1. Числа Фибоначчи
+# ---------------------------------------------------------------------------
+def fib_tab(n: int, stats: DPStats | None = None) -> int:
+    """F(n) снизу вверх: таблица заполняется от меньших индексов к большим.
+
+    Формула: F(0) = 0, F(1) = 1, F(i) = F(i-1) + F(i-2).
+    """
+    if n < 0:
+        raise ValueError("Индекс Фибоначчи не может быть отрицательным")
+    if n <= 1:
+        return n
+    table = [0] * (n + 1)
+    table[1] = 1
+    for i in range(2, n + 1):
+        table[i] = table[i - 1] + table[i - 2]
+    record_stats(stats, states=n - 1)
+    return table[n]
+
+
+def _mat_mul(a: list[list[int]], b: list[list[int]]) -> list[list[int]]:
+    """Умножение матриц 2 x 2."""
+    return [
+        [
+            a[0][0] * b[0][0] + a[0][1] * b[1][0],
+            a[0][0] * b[0][1] + a[0][1] * b[1][1],
+        ],
+        [
+            a[1][0] * b[0][0] + a[1][1] * b[1][0],
+            a[1][0] * b[0][1] + a[1][1] * b[1][1],
+        ],
+    ]
+
+
+def fib_matrix_tab(n: int, stats: DPStats | None = None) -> int:
+    """F(n) возведением матрицы [[1, 1], [1, 0]] в степень n - O(log n) умножений.
+
+    Так как M^n = [[F(n+1), F(n)], [F(n), F(n-1)]], то ответ - элемент (0, 1).
+    """
+    if n < 0:
+        raise ValueError("Индекс Фибоначчи не может быть отрицательным")
+    result = [[1, 0], [0, 1]]
+    base = [[1, 1], [1, 0]]
+    exponent = n
+    multiplications = 0
+    while exponent > 0:
+        if exponent & 1:
+            result = _mat_mul(result, base)
+            multiplications += 1
+        base = _mat_mul(base, base)
+        multiplications += 1
+        exponent >>= 1
+    record_stats(stats, states=multiplications)
+    return result[0][1]
+
+
+# ---------------------------------------------------------------------------
+# Задача 2. Наибольшая общая подпоследовательность
+# ---------------------------------------------------------------------------
+def _lcs_table(a: str, b: str) -> list[list[int]]:
+    """Построить таблицу L(i, j) снизу вверх."""
+    m = len(a)
+    n = len(b)
+    table = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if a[i - 1] == b[j - 1]:
+                table[i][j] = table[i - 1][j - 1] + 1
+            else:
+                table[i][j] = max(table[i - 1][j], table[i][j - 1])
+    return table
+
+
+def lcs_length_tab(a: str, b: str, stats: DPStats | None = None) -> int:
+    """Длина НОП (итеративная динамика)."""
+    m = len(a)
+    n = len(b)
+    table = _lcs_table(a, b)
+    record_stats(stats, states=m * n, comparisons=m * n)
+    return table[m][n]
+
+
+def lcs_sequence_tab(a: str, b: str) -> str:
+    """Восстановить одну НОП обходом таблицы снизу вверх."""
+    if not a or not b:
+        return ""
+    m = len(a)
+    n = len(b)
+    table = _lcs_table(a, b)
+    parts: list[str] = []
+    i, j = m, n
+    while i > 0 and j > 0:
+        if a[i - 1] == b[j - 1]:
+            parts.append(a[i - 1])
+            i -= 1
+            j -= 1
+        elif table[i - 1][j] >= table[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    parts.reverse()
+    return "".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# Задача 3. Редакционное расстояние (Левенштейн)
+# ---------------------------------------------------------------------------
+def edit_distance_tab(a: str, b: str, stats: DPStats | None = None) -> int:
+    """Редакционное расстояние Левенштейна (итеративная динамика).
+
+    Формула:
+        D(i, j) = D(i-1, j-1),                              если a[i-1] == b[j-1];
+        D(i, j) = 1 + min(D(i-1, j), D(i, j-1), D(i-1, j-1)), иначе;
+        D(i, 0) = i, D(0, j) = j.
+    """
+    m = len(a)
+    n = len(b)
+    table = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1):
+        table[i][0] = i
+    for j in range(n + 1):
+        table[0][j] = j
+    comparisons = 0
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            comparisons += 1
+            if a[i - 1] == b[j - 1]:
+                table[i][j] = table[i - 1][j - 1]
+            else:
+                table[i][j] = 1 + min(
+                    table[i - 1][j],  # удаление
+                    table[i][j - 1],  # вставка
+                    table[i - 1][j - 1],  # замена
+                )
+    record_stats(stats, states=m * n, comparisons=comparisons)
+    return table[m][n]
+
+
+# ---------------------------------------------------------------------------
+# Задача 4. Рюкзак 0/1
+# ---------------------------------------------------------------------------
+def knapsack_tab(
+    weights: Sequence[int],
+    values: Sequence[int],
+    capacity: int,
+    stats: DPStats | None = None,
+) -> tuple[int, list[int]]:
+    """Рюкзак 0/1 снизу вверх с восстановлением выбранных предметов.
+
+    Returns:
+        (максимальная стоимость, список индексов выбранных предметов).
+    """
+    if len(weights) != len(values):
+        raise ValueError("Списки весов и стоимостей должны иметь одинаковую длину")
+    if capacity < 0:
+        raise ValueError("Вместимость рюкзака не может быть отрицательной")
+    n = len(weights)
+    table = [[0] * (capacity + 1) for _ in range(n + 1)]
+    comparisons = 0
+    for i in range(1, n + 1):
+        for c in range(1, capacity + 1):
+            comparisons += 1
+            table[i][c] = table[i - 1][c]
+            if weights[i - 1] <= c:
+                with_item = table[i - 1][c - weights[i - 1]] + values[i - 1]
+                if with_item > table[i][c]:
+                    table[i][c] = with_item
+    record_stats(stats, states=n * capacity, comparisons=comparisons)
+
+    # Восстановление: из таблицы выбираются предметы, давшие прирост.
+    chosen: list[int] = []
+    rest = capacity
+    for i in range(n, 0, -1):
+        if table[i][rest] != table[i - 1][rest]:
+            chosen.append(i - 1)
+            rest -= weights[i - 1]
+    chosen.reverse()
+    return table[n][capacity], chosen
+
+
+# ---------------------------------------------------------------------------
+# Задача 5. Размен суммы (неограниченное число монет)
+# ---------------------------------------------------------------------------
+def min_cost_change_tab(
+    coins: Sequence[tuple[int, int]],
+    amount: int,
+    stats: DPStats | None = None,
+) -> int:
+    """Минимальная стоимость размена суммы (итеративная динамика).
+
+    Args:
+        coins:  пары (номинал, стоимость одной монеты);
+        amount: сумма, которую нужно набрать.
+    """
+    if amount < 0:
+        raise ValueError("Сумма не может быть отрицательной")
+    pairs = tuple((int(d), int(c)) for d, c in coins)
+    best = [INF] * (amount + 1)
+    best[0] = 0
+    comparisons = 0
+    for value in range(1, amount + 1):
+        for denomination, cost in pairs:
+            if denomination <= value:
+                comparisons += 1
+                candidate = best[value - denomination] + cost
+                if candidate < best[value]:
+                    best[value] = candidate
+    record_stats(stats, states=amount, comparisons=comparisons)
+    return best[amount]
+
+
+def min_coins_count_tab(
+    denominations: Sequence[int],
+    amount: int,
+    stats: DPStats | None = None,
+) -> int:
+    """Минимальное число монет для набора суммы (итеративная динамика)."""
+    if amount < 0:
+        raise ValueError("Сумма не может быть отрицательной")
+    values = tuple(int(d) for d in denominations)
+    best = [INF] * (amount + 1)
+    best[0] = 0
+    comparisons = 0
+    for value in range(1, amount + 1):
+        for denomination in values:
+            if denomination <= value:
+                comparisons += 1
+                candidate = best[value - denomination] + 1
+                if candidate < best[value]:
+                    best[value] = candidate
+    record_stats(stats, states=amount, comparisons=comparisons)
+    return best[amount]
+
+
+def coin_change_plan_tab(denominations: Sequence[int], amount: int) -> list[int]:
+    """Восстановить набор монет минимального количества по таблице."""
+    if amount <= 0:
+        return []
+    values = tuple(int(d) for d in denominations)
+    best = [INF] * (amount + 1)
+    best[0] = 0
+    for value in range(1, amount + 1):
+        for denomination in values:
+            if denomination <= value:
+                candidate = best[value - denomination] + 1
+                if candidate < best[value]:
+                    best[value] = candidate
+    plan: list[int] = []
+    rest = amount
+    while rest > 0:
+        if best[rest] >= INF:
+            return []
+        for denomination in values:
+            if denomination <= rest and best[rest - denomination] + 1 == best[rest]:
+                plan.append(denomination)
+                rest -= denomination
+                break
+        else:  # pragma: no cover - защита от зацикливания
+            return []
+    return plan
+
+
+# ---------------------------------------------------------------------------
+# Задача 6. Наибольшая возрастающая подпоследовательность
+# ---------------------------------------------------------------------------
+def lis_length_tab(seq: Sequence[int], stats: DPStats | None = None) -> int:
+    """Длина НВП за O(n^2): для каждого элемента ищем лучший предшественник."""
+    n = len(seq)
+    if n == 0:
+        return 0
+    lengths = [1] * n
+    comparisons = 0
+    for i in range(n):
+        for j in range(i):
+            comparisons += 1
+            if seq[j] < seq[i] and lengths[j] + 1 > lengths[i]:
+                lengths[i] = lengths[j] + 1
+    record_stats(stats, states=n, comparisons=comparisons)
+    return max(lengths)
+
+
+def lis_sequence_tab(seq: Sequence[int]) -> list[int]:
+    """Восстановить одну НВП за O(n^2) с помощью массива предшественников."""
+    n = len(seq)
+    if n == 0:
+        return []
+    lengths = [1] * n
+    parent = [-1] * n
+    for i in range(n):
+        for j in range(i):
+            if seq[j] < seq[i] and lengths[j] + 1 > lengths[i]:
+                lengths[i] = lengths[j] + 1
+                parent[i] = j
+    current = max(range(n), key=lambda i: lengths[i])
+    result: list[int] = []
+    while current != -1:
+        result.append(seq[current])
+        current = parent[current]
+    result.reverse()
+    return result
+
+
+def _lower_bound(tails: list[int], value: int) -> tuple[int, int]:
+    """Бинарный поиск позиции вставки значения в массив tails.
+
+    Returns:
+        (позиция вставки, число сравнений).
+    """
+    low = 0
+    high = len(tails)
+    comparisons = 0
+    while low < high:
+        middle = (low + high) // 2
+        comparisons += 1
+        if tails[middle] < value:
+            low = middle + 1
+        else:
+            high = middle
+    return low, comparisons
+
+
+def lis_length_fast(seq: Sequence[int], stats: DPStats | None = None) -> int:
+    """Длина НВП за O(n log n): алгоритм «паттерс» с массивом tails.
+
+    tails[k] - минимальный возможный последний элемент возрастающей
+    подпоследовательности длины k + 1 среди уже просмотренных элементов.
+    """
+    tails: list[int] = []
+    comparisons = 0
+    for value in seq:
+        position, steps = _lower_bound(tails, value)
+        comparisons += steps
+        if position == len(tails):
+            tails.append(value)
+        else:
+            tails[position] = value
+    record_stats(stats, states=len(seq), comparisons=comparisons)
+    return len(tails)
+
+
+def lis_sequence_fast(seq: Sequence[int]) -> list[int]:
+    """Восстановить одну НВП за O(n log n) с помощью массивов tails и parent."""
+    tails: list[int] = []
+    tail_index: list[int] = []
+    parent = [-1] * len(seq)
+    for index, value in enumerate(seq):
+        position, _ = _lower_bound(tails, value)
+        if position > 0:
+            parent[index] = tail_index[position - 1]
+        if position == len(tails):
+            tails.append(value)
+            tail_index.append(index)
+        else:
+            tails[position] = value
+            tail_index[position] = index
+    result: list[int] = []
+    if tail_index:
+        index = tail_index[-1]
+        while index != -1:
+            result.append(seq[index])
+            index = parent[index]
+    result.reverse()
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Задача 7. Минимальное число разрезов строки на палиндромы
+# ---------------------------------------------------------------------------
+def _pal_parts_table(text: str) -> tuple[list[int], int]:
+    """Таблица P(i) - минимальное число палиндромных кусков для text[i:].
+
+    Returns:
+        (таблица значений, число выполненных проверок палиндромности).
+    """
+    n = len(text)
+    dp = [0] * (n + 1)
+    checks = 0
+    for i in range(n - 1, -1, -1):
+        best = INF
+        for j in range(i, n):
+            checks += 1
+            if is_palindrome(text, i, j):
+                candidate = 1 + dp[j + 1]
+                if candidate < best:
+                    best = candidate
+        dp[i] = best
+    return dp, checks
+
+
+def min_palindrome_cuts_tab(text: str, stats: DPStats | None = None) -> int:
+    """Минимальное число разрезов строки на палиндромы (итеративная динамика)."""
+    if not text:
+        return 0
+    n = len(text)
+    dp, checks = _pal_parts_table(text)
+    record_stats(stats, states=n, comparisons=checks)
+    return dp[0] - 1
+
+
+def palindrome_partition_tab(text: str) -> list[str]:
+    """Восстановить разбиение строки на минимальное число палиндромов."""
+    if not text:
+        return []
+    n = len(text)
+    dp, _ = _pal_parts_table(text)
+    parts: list[str] = []
+    i = 0
+    while i < n:
+        best_j = -1
+        best_value = INF
+        for j in range(i, n):
+            if is_palindrome(text, i, j):
+                candidate = 1 + dp[j + 1]
+                if candidate < best_value:
+                    best_value = candidate
+                    best_j = j
+        if best_j < 0:  # pragma: no cover - единственный символ всегда палиндром
+            break
+        parts.append(text[i : best_j + 1])
+        i = best_j + 1
+    return parts
+
+</script>
+<script type="text/x-python" data-file="04_dynamic_programming/compare.py" data-name="compare.py">
+"""Сравнение двух подходов к решению задач динамического программирования.
+
+Для каждой задачи на одинаковых входных данных запускаются оба подхода:
+    * рекурсия с мемоизацией (модуль memoization);
+    * итеративная динамика снизу вверх (модуль tabulation).
+
+Измеряется время (time.perf_counter) и число вызовов, вычисленных подзадач и
+сравнений. Результаты подходов обязаны совпадать - это проверяется assert.
+
+Запуск:  python compare.py
+"""
+
+from __future__ import annotations
+
+import random
+import sys
+import time
+from dataclasses import dataclass
+from typing import Any, Callable
+
+import memoization
+import tabulation
+from dp_common import DPStats
+
+if hasattr(sys.stdout, "reconfigure"):  # единая кодировка вывода на Windows
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
+# Число повторов каждого замера: в таблице берётся минимальное время.
+REPEATS = 5
+REPEATS_HEAVY = 3
+
+
+@dataclass
+class Measurement:
+    """Результат одного замера.
+
+    Атрибуты:
+        task:        название задачи;
+        approach:    «мемоизация» или «итерация»;
+        result:      полученное значение;
+        seconds:     лучшее время из повторов, секунды;
+        calls:       число вызовов рекурсивной функции (0 у итерации);
+        hits:        число попаданий в кэш (0 у итерации);
+        states:      число вычисленных подзадач (ячеек таблицы);
+        comparisons: число сравнений в переходах.
+    """
+
+    task: str
+    approach: str
+    result: Any
+    seconds: float
+    calls: int
+    hits: int
+    states: int
+    comparisons: int
+
+    @property
+    def micros(self) -> float:
+        """Время в микросекундах (удобнее для чтения)."""
+        return self.seconds * 1_000_000
+
+
+def measure_memo(
+    task: str,
+    fn: Callable[..., Any],
+    call: Callable[[], Any],
+    repeats: int = REPEATS,
+) -> Measurement:
+    """Измерить рекурсивную реализацию с мемоизацией.
+
+    Перед каждым повтором кэш очищается: иначе второй повтор измерял бы
+    обращение к готовому кэшу, а не само вычисление.
+    """
+    best = float("inf")
+    result: Any = None
+    for _ in range(repeats):
+        fn.reset()
+        start = time.perf_counter()
+        result = call()
+        elapsed = time.perf_counter() - start
+        if elapsed < best:
+            best = elapsed
+    stats: DPStats = fn.stats
+    return Measurement(task, "мемоизация", result, best, stats.calls, stats.hits, stats.misses, stats.comparisons)
+
+
+def measure_tab(
+    task: str,
+    call: Callable[[], Any],
+    stats: DPStats,
+    repeats: int = REPEATS,
+) -> Measurement:
+    """Измерить итеративную реализацию (счётчики обнуляются перед замером)."""
+    best = float("inf")
+    result: Any = None
+    for _ in range(repeats):
+        stats.reset()
+        start = time.perf_counter()
+        result = call()
+        elapsed = time.perf_counter() - start
+        if elapsed < best:
+            best = elapsed
+    return Measurement(task, "итерация", result, best, 0, 0, stats.misses, stats.comparisons)
+
+
+def compare_task(
+    task: str,
+    memo_fn: Callable[..., Any],
+    memo_call: Callable[[], Any],
+    tab_call: Callable[[DPStats], Any],
+    repeats: int = REPEATS,
+) -> tuple[Measurement, Measurement]:
+    """Замерить оба подхода для одной задачи и проверить совпадение результатов."""
+    memo_row = measure_memo(task, memo_fn, memo_call, repeats)
+    stats = DPStats()
+    tab_row = measure_tab(task, lambda: tab_call(stats), stats, repeats)
+    assert memo_row.result == tab_row.result, (
+        f"Результаты подходов не совпали в задаче «{task}»: "
+        f"мемоизация = {memo_row.result}, итерация = {tab_row.result}"
+    )
+    return memo_row, tab_row
+
+
+def print_table(rows: list[Measurement]) -> None:
+    """Напечатать сравнительную таблицу замеров."""
+    print()
+    print(
+        f"{'Задача':<44}{'Подход':<12}{'Результат':>22}{'Время, мкс':>13}"
+        f"{'Вызовы':>9}{'Из кэша':>9}{'Подзадач':>10}{'Сравнений':>11}"
+    )
+    print("-" * 130)
+    for row in rows:
+        result = str(row.result)
+        if len(result) > 22:
+            result = result[:19] + "..."
+        print(
+            f"{row.task:<44}{row.approach:<12}{result:>22}{row.micros:>13.2f}"
+            f"{row.calls:>9}{row.hits:>9}{row.states:>10}{row.comparisons:>11}"
+        )
+    print("-" * 130)
+
+
+def build_data() -> dict[str, Any]:
+    """Подготовить одинаковые входные данные для обоих подходов."""
+    rng = random.Random(2026)
+    letters = "АБВГДЕЖЗИКЛМНОПРСТУФ"
+    text_a = "".join(rng.choice(letters) for _ in range(60))
+    text_b = "".join(rng.choice(letters) for _ in range(60))
+    weights = [3, 5, 7, 2, 9, 4, 6, 8, 1, 10, 2, 7]
+    values = [12, 20, 35, 7, 48, 14, 22, 33, 4, 55, 5, 21]
+    coins = [(1, 1), (3, 2), (4, 3), (5, 6), (7, 8)]
+    denominations = [1, 3, 4, 5]
+    lis_small = [10, 9, 2, 5, 3, 7, 101, 18, 4, 6, 8, 12]
+    lis_big = [rng.randint(1, 1000) for _ in range(1500)]
+    return {
+        "fib_n": 35,
+        "fib_fast_n": 1000,
+        "lcs_classic": ("ABCBDAB", "BDCABA"),
+        "lcs_long": (text_a, text_b),
+        "lev_classic": ("kitten", "sitting"),
+        "lev_long": (text_a, text_b),
+        "knapsack": (weights, values, 40),
+        "coins": (coins, 60),
+        "denominations": (denominations, 60),
+        "lis_small": lis_small,
+        "lis_big": lis_big,
+        "palindrome_text": "аббадедеаббадеде",
+    }
+
+
+def run_comparison() -> list[Measurement]:
+    """Выполнить все замеры и вернуть строки таблицы."""
+    data = build_data()
+    rows: list[Measurement] = []
+
+    print("=" * 126)
+    print("СРАВНЕНИЕ ПОДХОДОВ: РЕКУРСИЯ С МЕМОИЗАЦИЕЙ И ИТЕРАТИВНАЯ ДИНАМИКА")
+    print("=" * 126)
+    print(f"Повторов каждого замера: {REPEATS} (для тяжёлых задач - {REPEATS_HEAVY}); в таблице - минимальное время.")
+
+    # --- задача 1: числа Фибоначчи -----------------------------------------
+    n = data["fib_n"]
+    print(f"\n[1] Числа Фибоначчи F({n}): рекурсия с мемоизацией против таблицы.")
+    rows.extend(
+        compare_task(
+            f"Фибоначчи F({n})",
+            memoization.fib_memo,
+            lambda: memoization.fib_memo(n),
+            lambda stats: tabulation.fib_tab(n, stats),
+        )
+    )
+
+    fast_n = data["fib_fast_n"]
+    print(f"[1б] Быстрое удвоение F({fast_n}): рекурсия с делением пополам против возведения матрицы.")
+    rows.extend(
+        compare_task(
+            f"Фибоначчи F({fast_n}): удвоение / матрица",
+            memoization.fib_fast_memo,
+            lambda: memoization.fib_fast_memo(fast_n),
+            lambda stats: tabulation.fib_matrix_tab(fast_n, stats),
+        )
+    )
+
+    # --- задача 2: НОП ------------------------------------------------------
+    a1, b1 = data["lcs_classic"]
+    print(f"[2] НОП: '{a1}' и '{b1}' (классический пример).")
+    rows.extend(
+        compare_task(
+            "НОП: ABCBDAB / BDCABA",
+            memoization.lcs_length_memo,
+            lambda: memoization.lcs_length_memo(a1, b1),
+            lambda stats: tabulation.lcs_length_tab(a1, b1, stats),
+        )
+    )
+
+    a2, b2 = data["lcs_long"]
+    print(f"[2б] НОП: две строки длиной {len(a2)} - замер на данных покрупнее.")
+    rows.extend(
+        compare_task(
+            "НОП: строки по 60 символов",
+            memoization.lcs_length_memo,
+            lambda: memoization.lcs_length_memo(a2, b2),
+            lambda stats: tabulation.lcs_length_tab(a2, b2, stats),
+        )
+    )
+
+    # --- задача 3: редакционное расстояние ---------------------------------
+    c1, d1 = data["lev_classic"]
+    print(f"[3] Редакционное расстояние: '{c1}' -> '{d1}'.")
+    rows.extend(
+        compare_task(
+            "Левенштейн: kitten -> sitting",
+            memoization.edit_distance_memo,
+            lambda: memoization.edit_distance_memo(c1, d1),
+            lambda stats: tabulation.edit_distance_tab(c1, d1, stats),
+        )
+    )
+
+    c2, d2 = data["lev_long"]
+    print(f"[3б] Редакционное расстояние: строки длиной {len(c2)}.")
+    rows.extend(
+        compare_task(
+            "Левенштейн: строки по 60 символов",
+            memoization.edit_distance_memo,
+            lambda: memoization.edit_distance_memo(c2, d2),
+            lambda stats: tabulation.edit_distance_tab(c2, d2, stats),
+        )
+    )
+
+    # --- задача 4: рюкзак 0/1 ----------------------------------------------
+    weights, values, capacity = data["knapsack"]
+    print(f"[4] Рюкзак 0/1: {len(weights)} предметов, вместимость {capacity}.")
+    rows.extend(
+        compare_task(
+            f"Рюкзак 0/1: {len(weights)} предметов, ёмкость {capacity}",
+            memoization.knapsack_memo,
+            lambda: memoization.knapsack_memo(weights, values, capacity),
+            lambda stats: tabulation.knapsack_tab(weights, values, capacity, stats),
+        )
+    )
+
+    # --- задача 5: размен суммы --------------------------------------------
+    coins, amount = data["coins"]
+    print(f"[5] Размен суммы {amount}: минимум стоимости, номиналы {coins}.")
+    rows.extend(
+        compare_task(
+            f"Размен: минимум стоимости, сумма {amount}",
+            memoization.min_cost_change_memo,
+            lambda: memoization.min_cost_change_memo(coins, amount),
+            lambda stats: tabulation.min_cost_change_tab(coins, amount, stats),
+        )
+    )
+
+    denominations, amount2 = data["denominations"]
+    print(f"[5б] Размен суммы {amount2}: минимум числа монет, номиналы {denominations}.")
+    rows.extend(
+        compare_task(
+            f"Размен: минимум монет, сумма {amount2}",
+            memoization.min_coins_count_memo,
+            lambda: memoization.min_coins_count_memo(denominations, amount2),
+            lambda stats: tabulation.min_coins_count_tab(denominations, amount2, stats),
+        )
+    )
+
+    # --- задача 6: НВП ------------------------------------------------------
+    small = data["lis_small"]
+    print(f"[6] НВП: последовательность длиной {len(small)} - два варианта за O(n^2).")
+    rows.extend(
+        compare_task(
+            f"НВП: {len(small)} элементов, O(n^2)",
+            memoization.lis_length_memo,
+            lambda: memoization.lis_length_memo(small),
+            lambda stats: tabulation.lis_length_tab(small, stats),
+        )
+    )
+
+    big = data["lis_big"]
+    print(f"[6б] НВП: последовательность длиной {len(big)} - O(n^2) против O(n log n).")
+    # Обе реализации здесь итеративные, поэтому пара собирается вручную.
+    task_lis_big = f"НВП: {len(big)} элементов, O(n^2) / O(n log n)"
+    stats_slow = DPStats()
+    slow_row = measure_tab(
+        task_lis_big,
+        lambda: tabulation.lis_length_tab(big, stats_slow),
+        stats_slow,
+        repeats=REPEATS_HEAVY,
+    )
+    slow_row.approach = "итерация O(n^2)"
+    stats_fast = DPStats()
+    fast_row = measure_tab(
+        task_lis_big,
+        lambda: tabulation.lis_length_fast(big, stats_fast),
+        stats_fast,
+        repeats=REPEATS_HEAVY,
+    )
+    fast_row.approach = "итерация O(n log n)"
+    assert slow_row.result == fast_row.result, "Результаты двух вариантов НВП не совпали"
+    rows.extend([slow_row, fast_row])
+
+    # --- задача 7: разбиение на палиндромы ---------------------------------
+    text = data["palindrome_text"]
+    print(f"[7] Разбиение строки '{text}' ({len(text)} символов) на палиндромы.")
+    rows.extend(
+        compare_task(
+            "Палиндромы: минимум разрезов",
+            memoization.min_palindrome_cuts_memo,
+            lambda: memoization.min_palindrome_cuts_memo(text),
+            lambda stats: tabulation.min_palindrome_cuts_tab(text, stats),
+        )
+    )
+
+    return rows
+
+
+def check_results(rows: list[Measurement]) -> int:
+    """Проверить, что результаты двух подходов совпадают. Возвращает число пар."""
+    pairs = 0
+    for index in range(0, len(rows), 2):
+        memo_row = rows[index]
+        tab_row = rows[index + 1]
+        assert memo_row.task == tab_row.task, "Разные задачи в паре замеров"
+        assert memo_row.result == tab_row.result, (
+            f"Результаты не совпали в задаче «{memo_row.task}»: "
+            f"мемоизация = {memo_row.result}, итерация = {tab_row.result}"
+        )
+        pairs += 1
+    return pairs
+
+
+def main() -> None:
+    """Точка входа: выполнить замеры, напечатать таблицу и проверить результаты."""
+    rows = run_comparison()
+    print_table(rows)
+    pairs = check_results(rows)
+    print()
+    print(f"ИТОГ: результаты обоих подходов совпали во всех {pairs} парах замеров (проверка assert).")
+    print(
+        "Пояснение: «Вызовы» - число вызовов рекурсивной функции (у итерации рекурсии нет), "
+        "«Из кэша» - сколько вызовов обслужено без повторного вычисления, "
+        "«Подзадач» - число уникально вычисленных состояний, «Сравнений» - операций сравнения в переходах."
+    )
+
+
+if __name__ == "__main__":
+    main()
+
+</script>
+<script type="text/x-python" data-file="04_dynamic_programming/main.py" data-name="main.py">
+"""Демонстрационная программа задания «Динамическое программирование».
+
+Запуск:  python main.py
+
+Сценарий (предметная область - служба поддержки пользователей):
+    1. числа Фибоначчи: линейное вычисление и быстрое удвоение;
+    2. наибольшая общая подпоследовательность (НОП) и восстановление решения;
+    3. редакционное расстояние (Левенштейн) для подбора ответа клиенту;
+    4. рюкзак 0/1: выбор набора работ в пределах трудового бюджета;
+    5. размен суммы: минимум стоимости и минимум числа монет;
+    6. наибольшая возрастающая подпоследовательность (НВП);
+    7. разбиение строки на палиндромы;
+    8. связь с задачей о клетках (папка 05_grid_dp_tasks).
+
+Для каждой задачи показываются оба подхода: рекурсия с мемоизацией и
+итеративная динамика снизу вверх.
+"""
+
+from __future__ import annotations
+
+import sys
+
+import memoization
+import tabulation
+
+if hasattr(sys.stdout, "reconfigure"):  # единая кодировка вывода на Windows
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def title(text: str) -> None:
+    """Печать заголовка раздела."""
+    print()
+    print("=" * 78)
+    print(text)
+    print("=" * 78)
+
+
+def show_agree(name: str, memo_value: object, tab_value: object) -> None:
+    """Показать результаты обоих подходов и факт их совпадения."""
+    mark = "совпадают" if memo_value == tab_value else "РАСХОЖДЕНИЕ"
+    print(f"    {name}")
+    print(f"        рекурсия с мемоизацией : {memo_value}")
+    print(f"        итеративная динамика   : {tab_value}")
+    print(f"        результаты {mark}")
+
+
+# ---------------------------------------------------------------------------
+# Задача 1. Числа Фибоначчи
+# ---------------------------------------------------------------------------
+def demo_fibonacci() -> None:
+    """Шаг 1. Числа Фибоначчи: линейное вычисление и быстрое удвоение."""
+    title("1. ЧИСЛА ФИБОНАЧЧИ")
+    print("    Формула: F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2).")
+    for n in (0, 1, 2, 10, 50):
+        print(
+            f"    F({n:>2}) = {memoization.fib_memo(n):>12}"
+            f"   (таблица: {tabulation.fib_tab(n):>12})"
+        )
+    print()
+    print("    Быстрое удвоение (O(log n) подзадач) против таблицы (O(n) подзадач):")
+    n = 1000
+    fast_memo = memoization.fib_fast_memo(n)
+    fast_tab = tabulation.fib_matrix_tab(n)
+    print(f"    F({n}) рекурсией с делением пополам : {fast_memo}")
+    print(f"    F({n}) возведением матрицы в степень: {fast_tab}")
+    print("    (последние цифры совпадают:", str(fast_memo)[-12:], "-", str(fast_tab)[-12:], ")")
+
+
+# ---------------------------------------------------------------------------
+# Задача 2. Наибольшая общая подпоследовательность
+# ---------------------------------------------------------------------------
+def demo_lcs() -> None:
+    """Шаг 2. НОП: длина и восстановление подпоследовательности."""
+    title("2. НАИБОЛЬШАЯ ОБЩАЯ ПОДПОСЛЕДОВАТЕЛЬНОСТЬ (НОП)")
+    print("    Формула: L(i, j) = 1 + L(i-1, j-1), если a[i-1] == b[j-1];")
+    print("             L(i, j) = max(L(i-1, j), L(i, j-1)) - иначе; L(0, j) = L(i, 0) = 0.")
+    print()
+    print("    Пример 1 (классический): текст обращения и текст ответа.")
+    a = "ABCBDAB"
+    b = "BDCABA"
+    print(f"        a = '{a}'")
+    print(f"        b = '{b}'")
+    show_agree(
+        "длина НОП:",
+        memoization.lcs_length_memo(a, b),
+        tabulation.lcs_length_tab(a, b),
+    )
+    seq_memo = memoization.lcs_sequence_memo(a, b)
+    seq_tab = tabulation.lcs_sequence_tab(a, b)
+    print(f"        восстановленная НОП (рекурсия)   : '{seq_memo}'")
+    print(f"        восстановленная НОП (таблица)    : '{seq_tab}'")
+    print()
+    print("    Пример 2 (служба поддержки): сравнение двух названий заявок.")
+    a = "сбой авторизации"
+    b = "сбой авторизации в личном кабинете"
+    print(f"        a = '{a}'")
+    print(f"        b = '{b}'")
+    show_agree(
+        "длина НОП:",
+        memoization.lcs_length_memo(a, b),
+        tabulation.lcs_length_tab(a, b),
+    )
+    print(f"        общая часть (рекурсия): '{memoization.lcs_sequence_memo(a, b)}'")
+    print(f"        общая часть (таблица) : '{tabulation.lcs_sequence_tab(a, b)}'")
+
+
+# ---------------------------------------------------------------------------
+# Задача 3. Редакционное расстояние
+# ---------------------------------------------------------------------------
+def demo_edit_distance() -> None:
+    """Шаг 3. Редакционное расстояние Левенштейна."""
+    title("3. РЕДАКЦИОННОЕ РАССТОЯНИЕ (ЛЕВЕНШТЕЙН)")
+    print("    Формула: D(i, j) = D(i-1, j-1), если a[i-1] == b[j-1];")
+    print("             D(i, j) = 1 + min(D(i-1, j), D(i, j-1), D(i-1, j-1)) - иначе;")
+    print("             D(i, 0) = i (удаления), D(0, j) = j (вставки).")
+    print()
+    cases = [
+        ("kitten", "sitting"),
+        ("поддержка", "поддежка"),
+        ("", "заявка"),
+        ("заявка", "заявка"),
+    ]
+    for a, b in cases:
+        print(f"    '{a}' -> '{b}'")
+        show_agree(
+            "минимальное число правок:",
+            memoization.edit_distance_memo(a, b),
+            tabulation.edit_distance_tab(a, b),
+        )
+    print()
+    print("    Смысл: столько символов нужно изменить, чтобы из первого текста")
+    print("    получить второй, - это мера близости двух шаблонов ответа.")
+
+
+# ---------------------------------------------------------------------------
+# Задача 4. Рюкзак 0/1
+# ---------------------------------------------------------------------------
+def demo_knapsack() -> None:
+    """Шаг 4. Рюкзак 0/1 с восстановлением выбранного набора работ."""
+    title("4. РЮКЗАК 0/1")
+    print("    Формула: K(i, c) = K(i-1, c), если w[i-1] > c;")
+    print("             K(i, c) = max(K(i-1, c), K(i-1, c-w[i-1]) + v[i-1]) - иначе;")
+    print("             K(0, c) = 0.")
+    print()
+    works = [
+        ("перезапуск службы VPN", 3, 12),
+        ("обновление сертификатов", 5, 20),
+        ("перенос базы знаний", 7, 35),
+        ("настройка прав доступа", 2, 7),
+        ("замена сетевого коммутатора", 9, 48),
+        ("чистка временных файлов", 4, 14),
+        ("обновление справочника услуг", 6, 22),
+        ("диагностика принтеров", 8, 33),
+        ("напоминание клиентам", 1, 4),
+        ("замена сервера почты", 10, 55),
+        ("инструктаж операторов", 2, 5),
+        ("тестирование сети", 7, 21),
+    ]
+    weights = [w for _, w, _ in works]
+    values = [v for _, _, v in works]
+    capacity = 40
+    print("    Работы (трудоёмкость в часах, эффект для клиентов):")
+    for index, (name, work, effect) in enumerate(works):
+        print(f"        {index:>2}. {name:<32} часов = {work:>2}, эффект = {effect:>2}")
+    print(f"    Трудовой бюджет смены: {capacity} часов.")
+    print()
+    best_memo, chosen_memo = memoization.knapsack_memo(weights, values, capacity)
+    best_tab, chosen_tab = tabulation.knapsack_tab(weights, values, capacity)
+    show_agree("максимальный суммарный эффект:", best_memo, best_tab)
+    print(f"        выбранные работы (рекурсия): {chosen_memo}")
+    print(f"        выбранные работы (таблица) : {chosen_tab}")
+    used = sum(weights[i] for i in chosen_tab)
+    print(f"        сумма трудоёмкостей: {used} из {capacity} часов, эффект: {best_tab}")
+
+
+# ---------------------------------------------------------------------------
+# Задача 5. Размен суммы
+# ---------------------------------------------------------------------------
+def demo_change() -> None:
+    """Шаг 5. Размен суммы: минимум стоимости и минимум числа монет."""
+    title("5. РАЗМЕН СУММЫ (НЕОГРАНИЧЕННОЕ ЧИСЛО МОНЕТ)")
+    print("    Формула: C(a) = min(cost(c) + C(a - c)) по всем номиналам c <= a; C(0) = 0.")
+    print()
+    coins = [(1, 1), (3, 2), (4, 3), (5, 6), (7, 8)]
+    print("    Номиналы бонусных баллов и стоимость их начисления:")
+    for denomination, cost in coins:
+        print(f"        номинал {denomination} - стоимость начисления {cost}")
+    amount = 60
+    print(f"    Нужно начислить {amount} баллов.")
+    show_agree(
+        "минимальная стоимость начисления:",
+        memoization.min_cost_change_memo(coins, amount),
+        tabulation.min_cost_change_tab(coins, amount),
+    )
+    print()
+    print("    Вариант «как можно меньше монет» (номиналы 1, 3, 4, 5):")
+    denominations = [1, 3, 4, 5]
+    show_agree(
+        "минимальное число монет:",
+        memoization.min_coins_count_memo(denominations, amount),
+        tabulation.min_coins_count_tab(denominations, amount),
+    )
+    plan_memo = memoization.coin_change_plan_memo(denominations, amount)
+    plan_tab = tabulation.coin_change_plan_tab(denominations, amount)
+    print(f"        набор монет (рекурсия): {plan_memo}, сумма = {sum(plan_memo)}")
+    print(f"        набор монет (таблица) : {plan_tab}, сумма = {sum(plan_tab)}")
+
+
+# ---------------------------------------------------------------------------
+# Задача 6. Наибольшая возрастающая подпоследовательность
+# ---------------------------------------------------------------------------
+def demo_lis() -> None:
+    """Шаг 6. НВП: динамика за O(n^2) и алгоритм за O(n log n)."""
+    title("6. НАИБОЛЬШАЯ ВОЗРАСТАЮЩАЯ ПОДПОСЛЕДОВАТЕЛЬНОСТЬ (НВП)")
+    print("    Формула: L(i) = 1 + max(L(j)) по всем j < i, для которых a[j] < a[i].")
+    print()
+    seq = [10, 9, 2, 5, 3, 7, 101, 18, 4, 6, 8, 12]
+    print(f"    Последовательность кодов операций: {seq}")
+    show_agree(
+        "длина НВП (O(n^2), рекурсия):",
+        memoization.lis_length_memo(seq),
+        tabulation.lis_length_tab(seq),
+    )
+    print(f"        длина НВП (O(n log n))    : {tabulation.lis_length_fast(seq)}")
+    print(f"        восстановленная НВП (рекурсия) : {memoization.lis_sequence_memo(seq)}")
+    print(f"        восстановленная НВП (таблица)  : {tabulation.lis_sequence_tab(seq)}")
+    print(f"        восстановленная НВП (O(n log n)): {tabulation.lis_sequence_fast(seq)}")
+    print()
+    print("    Смысл: так выбирается самый длинный цепочка работ, где каждая")
+    print("    следующая начинается позже предыдущей и требует больше ресурсов.")
+
+
+# ---------------------------------------------------------------------------
+# Задача 7. Разбиение строки на палиндромы
+# ---------------------------------------------------------------------------
+def demo_palindromes() -> None:
+    """Шаг 7. Минимальное число разрезов строки на палиндромы."""
+    title("7. РАЗБИЕНИЕ СТРОКИ НА ПАЛИНДРОМЫ")
+    print("    Формула: P(i) = 1 + min(P(j+1)) по всем j >= i, для которых text[i..j] - палиндром;")
+    print("             P(len(text)) = 0. Ответ - число разрезов = P(0) - 1.")
+    print()
+    for text in ("аббадеде", "доводить", "аббадедеаббадеде"):
+        cuts_memo = memoization.min_palindrome_cuts_memo(text)
+        cuts_tab = tabulation.min_palindrome_cuts_tab(text)
+        print(f"    Строка '{text}' (символов: {len(text)})")
+        show_agree("минимальное число разрезов:", cuts_memo, cuts_tab)
+        print(f"        разбиение (рекурсия): {memoization.palindrome_partition_memo(text)}")
+        print(f"        разбиение (таблица) : {tabulation.palindrome_partition_tab(text)}")
+        print()
+
+
+# ---------------------------------------------------------------------------
+# Связь с задачей о клетках
+# ---------------------------------------------------------------------------
+def demo_grid_link() -> None:
+    """Шаг 8. Связь с задачей о клетках с числами (папка 05_grid_dp_tasks)."""
+    title("8. СВЯЗЬ С ЗАДАЧЕЙ О КЛЕТКАХ С ЧИСЛАМИ")
+    print("    Задача о клетках из методички (число путей сверху вниз и путь")
+    print("    минимального веса) решается в отдельной папке 05_grid_dp_tasks:")
+    print("    состояние имеет вид dp[i][j] - «сколько путей ведёт в клетку (i, j)»,")
+    print("    переход dp[i][j] = dp[i-1][j] + dp[i][j-1]. Это та же динамика,")
+    print("    но с двумя измерениями состояния, поэтому код намеренно не дублируется.")
+    print()
+    print("    Общее для всех задач: состояние -> переход -> порядок заполнения")
+    print("    таблицы -> восстановление решения по самой таблице.")
+
+
+def main() -> None:
+    """Точка входа: последовательно выполнить все демонстрационные шаги."""
+    print("ЗАДАНИЕ «ДИНАМИЧЕСКОЕ ПРОГРАММИРОВАНИЕ» - ДЕМОНСТРАЦИЯ РЕШЕНИЙ")
+    print("Предметная область: служба поддержки пользователей.")
+    demo_fibonacci()
+    demo_lcs()
+    demo_edit_distance()
+    demo_knapsack()
+    demo_change()
+    demo_lis()
+    demo_palindromes()
+    demo_grid_link()
+    print()
+    print("=" * 78)
+    print("Сравнение двух подходов (время, вызовы, состояния) - в файле compare.py.")
+    print("Автотесты обоих подходов - в файле test_dp.py (python -m unittest -v test_dp).")
+    print("=" * 78)
+
+
+if __name__ == "__main__":
+    main()
+
+</script>
+<script type="text/x-python" data-file="05_grid_dp_tasks/task2_paths.py" data-name="task2_paths.py">
+"""Задача 2: число путей по прямоугольному полю n*m.
+
+Условие задачи: дано прямоугольное поле размером n*m клеток. Можно совершать
+шаги длиной в одну клетку вправо или вниз. Требуется посчитать, сколькими
+способами можно попасть из левой верхней клетки в правую нижнюю.
+
+Реализовано:
+    * динамика с таблицей dp[i][j] - число способов попасть в клетку (i, j);
+    * обратная заливка таблицы снизу вверх (f[i][j] - число способов дойти
+      из клетки (i, j) до финиша);
+    * рекурсия с мемоизацией;
+    * комбинаторная формула C(n + m - 2, n - 1) через math.comb;
+    * эталонный полный перебор всех путей (только для малых полей);
+    * ограничение по модулю (например 10**9 + 7) для больших полей;
+    * восстановление одного конкретного пути по таблице предков.
+
+Клетки нумеруются с нуля: (0, 0) - левая верхняя, (n - 1, m - 1) - правая нижняя.
+"""
+
+from __future__ import annotations
+
+from math import comb
+from typing import Dict, List, Optional, Tuple
+
+Cell = Tuple[int, int]
+
+#: Модуль по умолчанию для больших полей (простое число из условия).
+MOD_DEFAULT = 10**9 + 7
+
+
+# --------------------------------------------------------------- проверки ввода
+def _check_size(n: int, m: int) -> None:
+    """Проверить, что размеры поля положительные."""
+    if n < 1 or m < 1:
+        raise ValueError(
+            f"размеры поля должны быть положительными, получено n={n}, m={m}"
+        )
+
+
+def _apply_mod(value: int, mod: Optional[int]) -> int:
+    """Привести значение по модулю (если модуль задан)."""
+    if mod is None:
+        return value
+    return value % mod
+
+
+# ------------------------------------------------------------ основная динамика
+def build_dp_table(n: int, m: int, mod: Optional[int] = None) -> List[List[int]]:
+    """Построить таблицу dp[i][j] - число способов попасть в клетку (i, j).
+
+    Формула перехода: dp[i][j] = dp[i - 1][j] + dp[i][j - 1].
+    База: dp[0][0] = 1 (путь, состоящий из одной клетки).
+    Таблица заполняется по строкам сверху вниз, поэтому каждый элемент
+    опирается только на уже вычисленные значения.
+
+    Args:
+        n: число строк поля.
+        m: число столбцов поля.
+        mod: необязательный модуль; если задан, все значения хранятся
+            по модулю mod (остатки от деления на mod).
+
+    Returns:
+        Таблица размера n x m; ответ задачи - элемент dp[n - 1][m - 1].
+    """
+    _check_size(n, m)
+    dp = [[0] * m for _ in range(n)]
+    dp[0][0] = 1
+    for i in range(n):
+        for j in range(m):
+            if i == 0 and j == 0:
+                continue
+            ways = 0
+            if i > 0:
+                ways += dp[i - 1][j]
+            if j > 0:
+                ways += dp[i][j - 1]
+            dp[i][j] = _apply_mod(ways, mod)
+    return dp
+
+
+def count_paths_dp(n: int, m: int, mod: Optional[int] = None) -> int:
+    """Число путей из (0, 0) в (n - 1, m - 1) по таблице динамики.
+
+    Сложность: O(n * m) по времени и O(n * m) по памяти.
+    """
+    table = build_dp_table(n, m, mod)
+    return table[n - 1][m - 1]
+
+
+def count_paths_bottom_up(n: int, m: int, mod: Optional[int] = None) -> int:
+    """Число путей по обратной заливке таблицы снизу вверх.
+
+    Здесь f[i][j] - число способов дойти из клетки (i, j) в (n - 1, m - 1).
+    База: f[n - 1][m - 1] = 1. Переход: f[i][j] = f[i + 1][j] + f[i][j + 1].
+    Таблица заполняется снизу вверх и справа налево, ответ - f[0][0].
+
+    Это вторая (эквивалентная) форма той же идеи: считаем пути «от клетки
+    к финишу», а не «от старта к клетке».
+
+    Сложность: O(n * m) по времени и O(n * m) по памяти.
+    """
+    _check_size(n, m)
+    f = [[0] * m for _ in range(n)]
+    f[n - 1][m - 1] = 1
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            if i == n - 1 and j == m - 1:
+                continue
+            ways = 0
+            if i + 1 < n:
+                ways += f[i + 1][j]
+            if j + 1 < m:
+                ways += f[i][j + 1]
+            f[i][j] = _apply_mod(ways, mod)
+    return f[0][0]
+
+
+def count_paths_memo(n: int, m: int, mod: Optional[int] = None) -> int:
+    """Число путей по рекурсии с мемоизацией.
+
+    Формула та же: ways(i, j) = ways(i - 1, j) + ways(i, j - 1), база 1.
+    Вычисленные значения клеток запоминаются в словаре memo, поэтому каждая
+    клетка считается ровно один раз.
+
+    Сложность: O(n * m) по времени, O(n * m) по памяти (плюс стек рекурсии
+    глубины n + m).
+    """
+    _check_size(n, m)
+    memo: Dict[Cell, int] = {}
+
+    def ways(i: int, j: int) -> int:
+        if i == 0 and j == 0:
+            return 1
+        key = (i, j)
+        cached = memo.get(key)
+        if cached is not None:
+            return cached
+        total = 0
+        if i > 0:
+            total += ways(i - 1, j)
+        if j > 0:
+            total += ways(i, j - 1)
+        total = _apply_mod(total, mod)
+        memo[key] = total
+        return total
+
+    return ways(n - 1, m - 1)
+
+
+def count_paths_bruteforce(n: int, m: int) -> int:
+    """Эталонный полный перебор всех путей (без мемоизации).
+
+    На каждом шаге перебираются оба варианта продолжения, поэтому число
+    рекурсивных вызовов совпадает с числом всех частичных путей и растёт
+    экспоненциально. Функция применима только к маленьким полям.
+    """
+    _check_size(n, m)
+
+    def go(i: int, j: int) -> int:
+        if i == n - 1 and j == m - 1:
+            return 1
+        total = 0
+        if i + 1 < n:
+            total += go(i + 1, j)
+        if j + 1 < m:
+            total += go(i, j + 1)
+        return total
+
+    return go(0, 0)
+
+
+def count_paths_formula(n: int, m: int) -> int:
+    """Число путей по комбинаторной формуле C(n + m - 2, n - 1).
+
+    Любой путь - это строка длины n + m - 2 из символов «вниз» (D) и «вправо» (R),
+    в которой ровно n - 1 раз встречается D. Выбор позиций для D из
+    n + m - 2 позиций задаёт C(n + m - 2, n - 1) различных путей.
+    """
+    _check_size(n, m)
+    return comb(n + m - 2, n - 1)
+
+
+# ------------------------------------------------- восстановление конкретного пути
+def restore_one_path(n: int, m: int) -> List[Cell]:
+    """Восстановить один конкретный путь из (0, 0) в (n - 1, m - 1).
+
+    Путь восстанавливается по таблице предков: идём от финиша к старту и на
+    каждом шаге выбираем соседнюю клетку, из которой число путей максимально.
+    При равенстве предпочитается шаг «сверху» (из клетки (i - 1, j)).
+
+    Таблица для восстановления считается в точных числах (без модуля):
+    остатки по модулю могут совпасть, и сравнение по ним стало бы неоднозначным.
+    Набор самих путей от модуля не зависит.
+
+    Returns:
+        Список клеток маршрута от старта к финишу включительно.
+    """
+    _check_size(n, m)
+    dp = build_dp_table(n, m)
+
+    path: List[Cell] = [(n - 1, m - 1)]
+    i, j = n - 1, m - 1
+    while (i, j) != (0, 0):
+        if i == 0:
+            j -= 1
+        elif j == 0:
+            i -= 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            i -= 1  # предпочитаем шаг «сверху»
+        else:
+            j -= 1
+        path.append((i, j))
+    path.reverse()
+    return path
+
+
+def format_path(path: List[Cell]) -> str:
+    """Представить маршрут строкой: «(0,0) -> (1,0) -> (1,1)»."""
+    return " -> ".join(f"({i},{j})" for i, j in path)
+
+</script>
+<script type="text/x-python" data-file="05_grid_dp_tasks/task3_min_path.py" data-name="task3_min_path.py">
+"""Задача 3: маршрут минимального веса по полю с числами.
+
+Условие задачи: дано прямоугольное поле размером n*m клеток. Можно совершать
+шаги длиной в одну клетку вправо, вниз или по диагонали вправо-вниз. В каждой
+клетке записано некоторое натуральное число. Необходимо попасть из верхней
+левой клетки в правую нижнюю. Вес маршрута вычисляется как сумма чисел со
+всех посещённых клеток; требуется найти маршрут с минимальным весом.
+
+Реализовано:
+    * динамика cost[i][j] = value[i][j] + min(cost[i-1][j], cost[i][j-1],
+      cost[i-1][j-1]) с корректной обработкой первой строки и первого столбца;
+    * вариант с мемоизацией;
+    * восстановление маршрута минимального веса по таблице предков;
+    * опция include_endpoints: считать ли в сумму значения стартовой и
+      конечной клеток (по умолчанию - считать, как в условии задачи);
+    * эталонный полный перебор всех маршрутов (только для малых полей).
+
+Клетки нумеруются с нуля: (0, 0) - верхняя левая, (n - 1, m - 1) - нижняя правая.
+"""
+
+from __future__ import annotations
+
+from typing import Dict, List, Optional, Sequence, Tuple
+
+Cell = Tuple[int, int]
+Grid = Sequence[Sequence[int]]
+
+
+# --------------------------------------------------------------- проверки ввода
+def _check_grid(grid: Grid) -> Tuple[int, int]:
+    """Проверить, что поле непустое и прямоугольное; вернуть его размеры."""
+    if not grid or not grid[0]:
+        raise ValueError("поле должно быть непустым")
+    width = len(grid[0])
+    for row in grid:
+        if len(row) != width:
+            raise ValueError("поле должно быть прямоугольным")
+    return len(grid), width
+
+
+# ------------------------------------------------------------------ динамика
+def build_cost_table(grid: Grid, include_endpoints: bool = True) -> List[List[int]]:
+    """Построить таблицу минимальных весов cost[i][j].
+
+    Формула перехода: cost[i][j] = value[i][j] + min(cost[i-1][j], cost[i][j-1],
+    cost[i-1][j-1]). Для первой строки и первого столбца учитываются только
+    существующие переходы (сверху и слева).
+
+    База: cost[0][0] = value[0][0] - вес стартовой клетки.
+
+    Про параметр include_endpoints:
+        * True  - сумма включает значения всех посещённых клеток, в том числе
+          стартовой и конечной (как в условии задачи);
+        * False - значение стартовой клетки в сумму не входит (база равна 0),
+          а значение конечной клетки вычитается из ответа; в поле 1 x 1
+          единственная клетка исключается один раз.
+
+    Returns:
+        Таблица размера n x m; ответ задачи - элемент cost[n-1][m-1]
+        (с поправкой на конечную клетку при include_endpoints=False).
+    """
+    n, m = _check_grid(grid)
+    cost = [[0] * m for _ in range(n)]
+
+    for i in range(n):
+        for j in range(m):
+            if i == 0 and j == 0:
+                # Стартовая клетка: её вес входит в сумму по условию задачи.
+                cost[0][0] = grid[0][0] if include_endpoints else 0
+                continue
+
+            best: Optional[int] = None
+            if i > 0:  # шаг сверху (вниз)
+                best = cost[i - 1][j]
+            if j > 0:  # шаг слева (вправо)
+                candidate = cost[i][j - 1]
+                best = candidate if best is None or candidate < best else best
+            if i > 0 and j > 0:  # шаг по диагонали
+                candidate = cost[i - 1][j - 1]
+                best = candidate if best is None or candidate < best else best
+
+            cost[i][j] = grid[i][j] + (best or 0)
+    return cost
+
+
+def min_path_cost(grid: Grid, include_endpoints: bool = True) -> int:
+    """Минимальный вес маршрута из (0, 0) в (n - 1, m - 1).
+
+    Args:
+        grid: поле с натуральными числами.
+        include_endpoints: True - вес включает стартовую и конечную клетки;
+            False - вес без учёта этих двух клеток.
+
+    Сложность: O(n * m) по времени и O(n * m) по памяти.
+    """
+    n, m = _check_grid(grid)
+    table = build_cost_table(grid, include_endpoints=include_endpoints)
+    total = table[n - 1][m - 1]
+    if not include_endpoints:
+        # Конечная клетка тоже не входит в сумму (в поле 1 x 1 она совпадает
+        # со стартовой и уже исключена базой).
+        if (n - 1, m - 1) != (0, 0):
+            total -= grid[n - 1][m - 1]
+    return total
+
+
+def min_path_cost_memo(grid: Grid, include_endpoints: bool = True) -> int:
+    """Минимальный вес маршрута, вычисленный рекурсией с мемоизацией.
+
+    Та же рекуррентная формула, что и в итеративной таблице, но значения
+    клеток запоминаются в словаре memo, поэтому каждая клетка считается
+    ровно один раз.
+
+    Сложность: O(n * m) по времени, O(n * m) по памяти.
+    """
+    n, m = _check_grid(grid)
+    memo: Dict[Cell, int] = {}
+
+    def best(i: int, j: int) -> int:
+        if i == 0 and j == 0:
+            return grid[0][0] if include_endpoints else 0
+        key = (i, j)
+        cached = memo.get(key)
+        if cached is not None:
+            return cached
+
+        candidates: List[int] = []
+        if i > 0:
+            candidates.append(best(i - 1, j))
+        if j > 0:
+            candidates.append(best(i, j - 1))
+        if i > 0 and j > 0:
+            candidates.append(best(i - 1, j - 1))
+
+        value = grid[i][j] + min(candidates)
+        memo[key] = value
+        return value
+
+    total = best(n - 1, m - 1)
+    if not include_endpoints and (n - 1, m - 1) != (0, 0):
+        total -= grid[n - 1][m - 1]
+    return total
+
+
+# --------------------------------------------------- восстановление маршрута
+def restore_min_path(
+    grid: Grid, include_endpoints: bool = True
+) -> Tuple[List[Cell], int]:
+    """Восстановить маршрут минимального веса и его вес.
+
+    Ход восстановления: от финиша к старту выбирается соседняя клетка с
+    минимальным значением cost; при равенстве предпочтение отдаётся шагу
+    «сверху», затем «слева», затем «по диагонали».
+
+    Args:
+        grid: поле с натуральными числами.
+        include_endpoints: соглашение по учёту стартовой и конечной клеток
+            (то же, что и в min_path_cost).
+
+    Returns:
+        Кортеж (маршрут, вес маршрута). Маршрут - список клеток от старта
+        к финишу включительно; вес вычисляется по соглашению include_endpoints.
+    """
+    n, m = _check_grid(grid)
+    cost = build_cost_table(grid, include_endpoints=include_endpoints)
+
+    # Таблица предков: parent[i][j] - клетка, из которой сделан последний шаг.
+    parent: List[List[Optional[Cell]]] = [[None] * m for _ in range(n)]
+    for i in range(n):
+        for j in range(m):
+            if i == 0 and j == 0:
+                continue
+            best_value: Optional[int] = None
+            best_cell: Optional[Cell] = None
+            for candidate_cell, candidate_value in (
+                ((i - 1, j), cost[i - 1][j] if i > 0 else None),
+                ((i, j - 1), cost[i][j - 1] if j > 0 else None),
+                ((i - 1, j - 1), cost[i - 1][j - 1] if i > 0 and j > 0 else None),
+            ):
+                if candidate_value is None:
+                    continue
+                if best_value is None or candidate_value < best_value:
+                    best_value = candidate_value
+                    best_cell = candidate_cell
+            parent[i][j] = best_cell
+
+    route: List[Cell] = [(n - 1, m - 1)]
+    i, j = n - 1, m - 1
+    while (i, j) != (0, 0):
+        step = parent[i][j]
+        if step is None:  # защита от ошибки в логике (недостижимо)
+            raise RuntimeError("не удалось восстановить предка клетки")
+        i, j = step
+        route.append((i, j))
+    route.reverse()
+
+    weight = path_weight(grid, route)
+    if not include_endpoints:
+        excluded = grid[0][0]
+        if (n - 1, m - 1) != (0, 0):
+            excluded += grid[n - 1][m - 1]
+        weight -= excluded
+    return route, weight
+
+
+def path_weight(grid: Grid, path: List[Cell]) -> int:
+    """Полный вес маршрута: сумма значений всех посещённых клеток."""
+    return sum(grid[i][j] for i, j in path)
+
+
+def min_path_cost_bruteforce(grid: Grid, include_endpoints: bool = True) -> int:
+    """Эталонный полный перебор всех маршрутов поля.
+
+    Перебираются все допустимые маршруты (вправо, вниз, по диагонали) и
+    выбирается маршрут с минимальной суммой. Число маршрутов растёт
+    экспоненциально, поэтому функция применима только к маленьким полям.
+    """
+    n, m = _check_grid(grid)
+    best_total: Optional[int] = None
+
+    def go(i: int, j: int, acc: int) -> None:
+        nonlocal best_total
+        if i == n - 1 and j == m - 1:
+            total = acc + grid[i][j]
+            if best_total is None or total < best_total:
+                best_total = total
+            return
+        if j + 1 < m:
+            go(i, j + 1, acc + grid[i][j])
+        if i + 1 < n:
+            go(i + 1, j, acc + grid[i][j])
+        if i + 1 < n and j + 1 < m:
+            go(i + 1, j + 1, acc + grid[i][j])
+
+    go(0, 0, 0)
+    total = best_total or 0
+    if not include_endpoints:
+        excluded = grid[0][0]
+        if (n - 1, m - 1) != (0, 0):
+            excluded += grid[n - 1][m - 1]
+        total -= excluded
+    return total
+
+
+def format_path(path: List[Cell]) -> str:
+    """Представить маршрут строкой: «(0,0) -> (1,1) -> (2,1)»."""
+    return " -> ".join(f"({i},{j})" for i, j in path)
+
+</script>
+<script type="text/x-python" data-file="05_grid_dp_tasks/main.py" data-name="main.py">
+"""Демонстрационная программа задания «Задачи 2 и 3: динамика по клеточному полю».
+
+Запуск:  python main.py
+
+Сценарий:
+    1. задача 2 - подсчёт числа путей на нескольких полях (динамика, обратная
+       заливка, мемоизация, комбинаторная формула, эталонный перебор);
+    2. задача 2 - восстановление одного конкретного маршрута по таблице предков;
+    3. задача 2 - большие поля с ограничением ответа по модулю;
+    4. задача 3 - минимальный вес маршрута на поле с числами (вправо, вниз,
+       по диагонали) и восстановление маршрута;
+    5. задача 3 - сравнение вариантов учёта стартовой и конечной клеток и
+       сверка с эталонным перебором;
+    6. сводка по сложности алгоритмов.
+"""
+
+from __future__ import annotations
+
+import sys
+
+from task2_paths import (
+    MOD_DEFAULT,
+    build_dp_table,
+    count_paths_bottom_up,
+    count_paths_bruteforce,
+    count_paths_dp,
+    count_paths_formula,
+    count_paths_memo,
+    format_path,
+    restore_one_path,
+)
+from task3_min_path import (
+    build_cost_table,
+    format_path as format_route,
+    min_path_cost,
+    min_path_cost_bruteforce,
+    min_path_cost_memo,
+    path_weight,
+    restore_min_path,
+)
+
+if hasattr(sys.stdout, "reconfigure"):  # единая кодировка вывода на Windows
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def title(text: str) -> None:
+    """Печать заголовка раздела."""
+    print()
+    print("=" * 78)
+    print(text)
+    print("=" * 78)
+
+
+def print_int_table(caption: str, table: list[list[int]]) -> None:
+    """Печать таблицы целых чисел с выравниванием по столбцам."""
+    print(f"  {caption}")
+    if not table or not table[0]:
+        print("    (таблица пустая)")
+        return
+    width = max(len(str(row[0])) for row in table)
+    for i, row in enumerate(table):
+        cells = " ".join(f"{value:>{width}d}" for value in row)
+        print(f"    i={i}: {cells}")
+
+
+def print_grid(grid: list[list[int]]) -> None:
+    """Печать поля с числами."""
+    width = max(len(str(value)) for row in grid for value in row)
+    for i, row in enumerate(grid):
+        cells = " ".join(f"{value:>{width}d}" for value in row)
+        print(f"    i={i}: {cells}")
+
+
+# ------------------------------------------------------------------ задача 2
+def task2_examples() -> None:
+    """Задача 2: число путей на нескольких полях."""
+    title("1. ЗАДАЧА 2. ЧИСЛО ПУТЕЙ (ШАГИ ВПРАВО И ВНИЗ)")
+    print("  Поле n*m, старт (0,0), финиш (n-1,m-1). Нужно посчитать число путей.")
+
+    examples = [(1, 1), (1, 5), (4, 1), (3, 3), (4, 6), (5, 5)]
+    for n, m in examples:
+        table = build_dp_table(n, m)
+        by_dp = count_paths_dp(n, m)
+        by_bottom_up = count_paths_bottom_up(n, m)
+        by_memo = count_paths_memo(n, m)
+        by_formula = count_paths_formula(n, m)
+        by_brute = count_paths_bruteforce(n, m)
+
+        print()
+        print(f"  Поле {n}x{m}:")
+        print_int_table("Таблица dp[i][j] (число путей в клетку):", table)
+        print(f"    динамика dp[n-1][m-1]      : {by_dp}")
+        print(f"    обратная заливка снизу вверх: {by_bottom_up}")
+        print(f"    рекурсия с мемоизацией     : {by_memo}")
+        print(f"    формула C({n}+{m}-2, {n}-1)     : {by_formula}")
+        print(f"    полный перебор (эталон)    : {by_brute}")
+        agree = by_dp == by_bottom_up == by_memo == by_formula == by_brute
+        print(f"    все способы совпали        : {'да' if agree else 'НЕТ'}")
+
+
+def task2_restore() -> None:
+    """Задача 2: восстановление конкретного маршрута по таблице предков."""
+    title("2. ЗАДАЧА 2. ВОССТАНОВЛЕНИЕ КОНКРЕТНОГО МАРШРУТА")
+    for n, m in ((4, 5), (5, 4), (3, 6)):
+        table = build_dp_table(n, m)
+        route = restore_one_path(n, m)
+        print()
+        print(f"  Поле {n}x{m}, всего путей: {count_paths_dp(n, m)}")
+        print_int_table("Таблица dp[i][j]:", table)
+        print(f"    один из маршрутов: {format_path(route)}")
+        print(f"    длина маршрута (в клетках): {len(route)}")
+        print(f"    маршрут согласуется с таблицей: "
+              f"{'да' if route[0] == (0, 0) and route[-1] == (n - 1, m - 1) else 'НЕТ'}")
+
+
+def task2_modulo() -> None:
+    """Задача 2: большие поля с ограничением ответа по модулю."""
+    title("3. ЗАДАЧА 2. БОЛЬШИЕ ПОЛЯ И ОГРАНИЧЕНИЕ ПО МОДУЛЮ")
+    print(f"  Модуль: {MOD_DEFAULT}.")
+    print("  Точное число путей для таких полей содержит сотни цифр, поэтому")
+    print("  храним только остатки по модулю (сложность остаётся O(n*m)).")
+    for n, m in ((1000, 1000), (500, 800), (97, 101)):
+        by_dp = count_paths_dp(n, m, mod=MOD_DEFAULT)
+        by_formula = count_paths_formula(n, m) % MOD_DEFAULT
+        print()
+        print(f"  Поле {n}x{m}:")
+        print(f"    dp по модулю                : {by_dp}")
+        print(f"    формула C(n+m-2, n-1) % mod : {by_formula}")
+        print(f"    совпадение                 : {'да' if by_dp == by_formula else 'НЕТ'}")
+
+    # Рекурсивный вариант проверяем на поле меньшего размера: глубина рекурсии
+    # в мемоизированной версии равна n + m и не должна превышать предел стека.
+    n, m = 400, 400
+    by_dp = count_paths_dp(n, m, mod=MOD_DEFAULT)
+    by_memo = count_paths_memo(n, m, mod=MOD_DEFAULT)
+    by_formula = count_paths_formula(n, m) % MOD_DEFAULT
+    print()
+    print(f"  Поле {n}x{m} (проверка рекурсивного варианта, глубина рекурсии {n + m}):")
+    print(f"    dp по модулю                : {by_dp}")
+    print(f"    рекурсия с мемоизацией      : {by_memo}")
+    print(f"    формула C(n+m-2, n-1) % mod : {by_formula}")
+    print(f"    совпадение                  : "
+          f"{'да' if by_dp == by_memo == by_formula else 'НЕТ'}")
+
+
+# ------------------------------------------------------------------ задача 3
+FIELD_EXAMPLE = [
+    [4, 7, 3, 9, 2],
+    [6, 5, 1, 8, 4],
+    [3, 2, 9, 2, 7],
+    [8, 1, 4, 6, 5],
+    [5, 9, 2, 3, 1],
+]
+
+FIELD_SMALL = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+]
+
+
+def task3_example() -> None:
+    """Задача 3: минимальный вес маршрута и его восстановление."""
+    title("4. ЗАДАЧА 3. МАРШРУТ МИНИМАЛЬНОГО ВЕСА (ВПРАВО, ВНИЗ, ПО ДИАГОНАЛИ)")
+    grid = FIELD_EXAMPLE
+    n = len(grid)
+    m = len(grid[0])
+    print(f"  Поле {n}x{m} с натуральными числами:")
+    print_grid(grid)
+
+    cost = build_cost_table(grid)
+    print()
+    print_int_table("Таблица динамики cost[i][j] (минимальный вес до клетки):", cost)
+
+    total = min_path_cost(grid)
+    route, route_weight = restore_min_path(grid)
+    print()
+    print(f"    минимальный вес маршрута      : {total}")
+    print(f"    маршрут                      : {format_route(route)}")
+    print(f"    значений в маршруте          : "
+          f"{' -> '.join(str(grid[i][j]) for i, j in route)}")
+    print(f"    сумма значений маршрута      : {path_weight(grid, route)}")
+    print(f"    вес восстановленного маршрута: {route_weight}")
+    print(f"    маршрут ведёт из (0,0) в ({n-1},{m-1}) и его вес равен "
+          f"значению динамики: "
+          f"{'да' if route_weight == total == cost[n - 1][m - 1] else 'НЕТ'}")
+
+    by_memo = min_path_cost_memo(grid)
+    by_brute = min_path_cost_bruteforce(grid)
+    print(f"    рекурсия с мемоизацией       : {by_memo}")
+    print(f"    полный перебор (эталон)      : {by_brute}")
+    print(f"    все способы совпали          : "
+          f"{'да' if by_memo == by_brute == total else 'НЕТ'}")
+
+
+def task3_endpoints() -> None:
+    """Задача 3: сравнение вариантов учёта стартовой и конечной клеток."""
+    title("5. ЗАДАЧА 3. ОПЦИЯ include_endpoints (УЧЁТ КРАЙНИХ КЛЕТОК)")
+    grid = FIELD_EXAMPLE
+    with_endpoints = min_path_cost(grid, include_endpoints=True)
+    without_endpoints = min_path_cost(grid, include_endpoints=False)
+    start_value = grid[0][0]
+    end_value = grid[-1][-1]
+
+    print("  По условию задачи в вес маршрута входят значения ВСЕХ посещённых")
+    print("  клеток, в том числе стартовой и конечной.")
+    print()
+    print(f"    вес со стартовой и конечной клетками : {with_endpoints}")
+    print(f"    вес без стартовой и конечной клеток  : {without_endpoints}")
+    print(f"    значение стартовой клетки           : {start_value}")
+    print(f"    значение конечной клетки            : {end_value}")
+    print(f"    разность равна start + end          : "
+          f"{'да' if with_endpoints - without_endpoints == start_value + end_value else 'НЕТ'}")
+    print(f"    маршрут минимального веса тот же    : "
+          f"{'да' if restore_min_path(grid, True)[0] == restore_min_path(grid, False)[0] else 'НЕТ'}")
+
+    print()
+    print("  Сверка с эталонным перебором на маленьком поле:")
+    print_grid(FIELD_SMALL)
+    brute_all = min_path_cost_bruteforce(FIELD_SMALL, include_endpoints=True)
+    brute_no_end = min_path_cost_bruteforce(FIELD_SMALL, include_endpoints=False)
+    dp_all = min_path_cost(FIELD_SMALL, include_endpoints=True)
+    dp_no_end = min_path_cost(FIELD_SMALL, include_endpoints=False)
+    print(f"    перебор (со всеми клетками) : {brute_all}, динамика : {dp_all}")
+    print(f"    перебор (без крайних)       : {brute_no_end}, динамика : {dp_no_end}")
+    print(f"    совпадение                  : "
+          f"{'да' if brute_all == dp_all and brute_no_end == dp_no_end else 'НЕТ'}")
+
+
+# ------------------------------------------------------------- сводка сложности
+def complexity_summary() -> None:
+    """Сводная таблица сложностей."""
+    title("6. СВОДКА ПО СЛОЖНОСТИ АЛГОРИТМОВ")
+    rows = [
+        ("Задача 2: динамика (таблица dp)", "O(n * m)", "O(n * m) - таблица"),
+        ("Задача 2: обратная заливка снизу вверх", "O(n * m)", "O(n * m) - таблица"),
+        ("Задача 2: рекурсия с мемоизацией", "O(n * m)", "O(n * m) + стек O(n + m)"),
+        ("Задача 2: полный перебор", "O(C(n+m-2, n-1))", "O(n + m) - стек"),
+        ("Задача 2: формула C(n+m-2, n-1)", "O(min(n, m))", "O(1)"),
+        ("Задача 2: восстановление пути", "O(n + m)", "O(n * m) - таблица"),
+        ("Задача 3: динамика (таблица cost)", "O(n * m)", "O(n * m) - таблица"),
+        ("Задача 3: рекурсия с мемоизацией", "O(n * m)", "O(n * m) + стек O(n + m)"),
+        ("Задача 3: восстановление маршрута", "O(n + m)", "O(n * m) - таблица"),
+        ("Задача 3: полный перебор маршрутов", "O(D(n-1, m-1))", "O(n + m) - стек"),
+    ]
+    print(f"    {'Алгоритм':<40}{'Время':<26}Память")
+    print(f"    {'-' * 40}{'-' * 26}{'-' * 24}")
+    for name, time, memory in rows:
+        print(f"    {name:<40}{time:<26}{memory}")
+    print()
+    print("    D(n-1, m-1) - число маршрутов с диагональю (число Деллани).")
+    print("    При n = m = 1000 таблица содержит 10^6 ячеек - это допустимо,")
+    print("    тогда как перебор всех путей (число Деллани порядка 3^n) недопустим.")
+
+
+def main() -> None:
+    """Точка входа."""
+    task2_examples()
+    task2_restore()
+    task2_modulo()
+    task3_example()
+    task3_endpoints()
+    complexity_summary()
+
+    title("ГОТОВО")
+    print("    Обе задачи решены методом динамического программирования;")
+    print("    результаты динамики, мемоизации, комбинаторной формулы и")
+    print("    эталонного перебора совпадают.")
+
+
+if __name__ == "__main__":
+    main()
+
+</script>
+<!-- /run-block -->
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="col-title">Задания</div>
+            <p><a href="dispatcher.html">Диспетчер заявок</a></p>
+            <p><a href="registry.html">Реестр оборудования</a></p>
+          </div>
+          <div>
+            <div class="col-title">Графы и динамика</div>
+            <p><a href="graphs.html">Маршруты кампуса</a></p>
+            <p><a href="dynamic.html">Динамическое программирование</a></p>
+          </div>
+          <div>
+            <div class="col-title">Код</div>
+            <p><a href="../04_dynamic_programming/main.py">04_dynamic_programming</a></p>
+            <p><a href="../05_grid_dp_tasks/task2_paths.py">05_grid_dp_tasks</a></p>
+          </div>
+          <div>
+            <div class="col-title">Запуск</div>
+            <p class="mono mono-light">python main.py</p>
+            <p class="mono mono-light">python -m unittest test_dp</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/viz.js"></script>
+    <script src="assets/dynamic.js"></script>
+      <script src="assets/runner.js"></script>
+  </body>
+</html>

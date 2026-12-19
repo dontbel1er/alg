@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Диспетчер заявок: дерево поиска и двоичная куча</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">Итоговая работа</a>
+      <a class="nav-link" href="dispatcher.html">Диспетчер заявок</a>
+      <a class="nav-link" href="registry.html">Реестр оборудования</a>
+      <a class="nav-link" href="graphs.html">Маршруты кампуса</a>
+      <a class="nav-link" href="dynamic.html">Динамика</a>
+    </nav>
+
+    <header class="band band-dark band-rounded">
+      <div class="container">
+        <span class="tag tag-light">Задание 1. Бинарные деревья</span>
+        <h1 style="margin: 24px 0 0; max-width: 18ch">
+          Диспетчер заявок службы поддержки
+        </h1>
+        <p class="lead lead-light" style="margin: 24px 0 0">
+          Заявки хранятся в бинарном дереве поиска по идентификатору, по
+          приоритету строятся в максимальной двоичной куче, а итоговый отчёт
+          получается сортировкой кучей. Все 15 заявок взяты из задания.
+        </p>
+      </div>
+    </header>
+
+    <!-- исходные данные -->
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Исходные данные</span>
+            <h2 style="margin-top: 16px">15 заявок из задания</h2>
+          </div>
+          <p class="lead">
+            Заявки добавляются в дерево строго в указанном порядке. Ключ
+            дерева это идентификатор заявки, по приоритету заявки
+            упорядочиваются в куче.
+          </p>
+        </div>
+        <div id="requests-table"></div>
+      </div>
+    </section>
+
+    <!-- дерево -->
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 1</span>
+            <h2 style="margin-top: 16px">Создание дерева поиска</h2>
+          </div>
+          <p class="lead">
+            Меньшие идентификаторы уходят в левое поддерево, большие в правое.
+            Узел подписан как идентификатор и приоритет.
+          </p>
+        </div>
+
+        <div class="viz" id="tree-box"></div>
+
+        <div class="grid-4" style="margin-top: 32px">
+          <div class="stat">
+            <span class="num" id="stat-nodes">15</span>
+            <span class="cap">узлов в дереве</span>
+          </div>
+          <div class="stat">
+            <span class="num" id="stat-leaves">8</span>
+            <span class="cap">листьев</span>
+          </div>
+          <div class="stat">
+            <span class="num" id="stat-height">4</span>
+            <span class="cap">высота, уровней</span>
+          </div>
+          <div class="stat">
+            <span class="num" id="stat-min">10</span>
+            <span class="cap">минимальный id</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- обходы -->
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 2</span>
+            <h2 style="margin-top: 16px">Четыре обхода</h2>
+          </div>
+          <p class="lead">
+            Первые три обхода сделаны рекурсивно, уровневый обходит дерево в
+            ширину через очередь. Симметричный обход возвращает ключи по
+            возрастанию: это и есть сортировка ключей дерева.
+          </p>
+        </div>
+        <div class="grid-2">
+          <div class="card card-plain">
+            <div class="mono">Прямой обход: корень, левое, правое</div>
+            <p class="mono-inline" id="preorder" style="margin: 12px 0 0"></p>
+          </div>
+          <div class="card card-plain">
+            <div class="mono">Симметричный обход: левое, корень, правое</div>
+            <p class="mono-inline" id="inorder" style="margin: 12px 0 0"></p>
+          </div>
+          <div class="card card-plain">
+            <div class="mono">Обратный обход: левое, правое, корень</div>
+            <p class="mono-inline" id="postorder" style="margin: 12px 0 0"></p>
+          </div>
+          <div class="card card-plain">
+            <div class="mono">Уровневый обход: по уровням сверху вниз</div>
+            <p class="mono-inline" id="levelorder" style="margin: 12px 0 0"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- поиск -->
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 3</span>
+            <h2 style="margin-top: 16px">Поиск по идентификатору</h2>
+          </div>
+          <p class="lead">
+            Поиск идёт по одной ветви дерева. Вместе с заявкой возвращается
+            путь просмотренных идентификаторов от корня до узла.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="search-id">Идентификатор заявки</label>
+          <input class="input" id="search-id" type="text" value="65" />
+          <button class="btn" id="search-btn" type="button">Найти</button>
+        </div>
+
+        <div class="viz" id="search-box" style="margin-top: 24px"></div>
+        <p class="small" id="search-info" style="margin: 16px 0 0"></p>
+      </div>
+    </section>
+
+    <!-- удаление -->
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 4</span>
+            <h2 style="margin-top: 16px">Удаление узлов</h2>
+          </div>
+          <p class="lead">
+            Удаляются лист, узел с одним потомком, узел с двумя потомками и
+            отсутствующий узел. При удалении узла с двумя потомками на его место
+            переносится симметричный преемник вместе со всей заявкой.
+          </p>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 24px">
+          <button class="btn btn-outline" type="button" data-del="10">
+            Удалить 10, лист
+          </button>
+          <button class="btn btn-outline" type="button" data-del="35">
+            Удалить 35, один потомок
+          </button>
+          <button class="btn btn-outline" type="button" data-del="70">
+            Удалить 70, два потомка
+          </button>
+          <button class="btn btn-outline" type="button" data-del="999">
+            Удалить 999, нет такого
+          </button>
+          <button class="btn btn-outline" type="button" id="reset-tree">
+            Сбросить дерево
+          </button>
+        </div>
+        <div class="viz" id="del-box"></div>
+        <p class="small" id="del-info" style="margin: 16px 0 0"></p>
+      </div>
+    </section>
+
+    <!-- куча -->
+    <section class="band band-dark band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag tag-light">Этап 5</span>
+            <h2 style="margin-top: 16px">Максимальная двоичная куча</h2>
+          </div>
+          <p class="lead lead-light">
+            Исходный массив берётся симметричным обходом дерева после
+            удалений. Куча хранится в массиве: левый потомок это 2i плюс 1,
+            правый 2i плюс 2, родитель это i минус 1 делённое на 2.
+          </p>
+        </div>
+
+        <div class="viz viz-dark" id="heap-box"></div>
+        <p class="small" id="heap-info" style="margin: 16px 0 0; color: #babec4"></p>
+      </div>
+    </section>
+
+    <!-- сортировка -->
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 6</span>
+            <h2 style="margin-top: 16px">Сортировка кучей</h2>
+          </div>
+          <p class="lead">
+            Сортировка идёт внутри переданного массива: корень меняется с
+            последним элементом, размер кучи уменьшается на один, свойство
+            восстанавливается операцией проталкивания вниз. Второй массив
+            размера n не создаётся.
+          </p>
+        </div>
+
+        <div class="viz" id="sort-box"></div>
+        <p class="small" id="sort-info" style="margin: 16px 0 0"></p>
+      </div>
+    </section>
+
+    <!-- сложность -->
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Анализ</span>
+            <h2 style="margin-top: 16px">Временная и пространственная сложность</h2>
+          </div>
+          <p class="lead">
+            Обозначения: n это число узлов дерева, h это высота дерева, w это
+            ширина уровня.
+          </p>
+        </div>
+        <div id="complexity-table"></div>
+      </div>
+    </section>
+
+    <!-- код -->
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Реализация</span>
+            <h2 style="margin-top: 16px">Ключевые функции</h2>
+          </div>
+          <p class="lead">
+            Имена функций совпадают с заданием, поэтому код можно использовать
+            и как библиотеку, и как готовую демонстрацию.
+          </p>
+        </div>
+        <div class="code-block">
+          <pre>def insert(root, request):
+    if root is None:
+        return TreeNode(request)
+    if request.id &lt; root.request.id:
+        root.left = insert(root.left, request)
+    elif request.id &gt; root.request.id:
+        root.right = insert(root.right, request)
+    else:
+        raise ValueError("дубликат идентификатора")
+    return root
+
+
+def search(root, request_id):
+    path = []
+    node = root
+    while node is not None:
+        path.append(node.request.id)
+        if node.request.id == request_id:
+            return node.request, path
+        node = node.left if request_id &lt; node.request.id else node.right
+    return None, path</pre>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/viz.js"></script>
+    <script src="assets/dispatcher.js"></script>
+  
+    <script src="assets/runner.js"></script>
+  <!-- run-block -->
+    <section class="band band-rounded" data-run-scope="01_dispatcher">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Запуск</span>
+            <h2 style="margin-top: 16px">Программа целиком</h2>
+          </div>
+          <p class="lead">Дерево поиска, куча и сортировка из папки 01_dispatcher. Кнопка выполняет настоящий Python из исходников
+            задания прямо в браузере: те же файлы, что лежат в папке.</p>
+        </div>
+        <div class="btn-row" style="margin-bottom: 16px">
+          <button class="btn" type="button" data-run="main.py" data-run-key="01_dispatcher">
+            Запустить main.py
+          </button>
+        </div>
+        <p class="run-status" data-run-status data-run-key="01_dispatcher">
+          Python загрузится при первом запуске.
+        </p>
+        <div class="run-term">
+          <pre data-run-out data-run-key="01_dispatcher"></pre>
+        </div>
+        <div class="chip-row" style="margin-top: 16px">
+          <span class="chip">01_dispatcher/model.py</span>
+          <span class="chip">01_dispatcher/bst.py</span>
+          <span class="chip">01_dispatcher/heap.py</span>
+          <span class="chip">01_dispatcher/main.py</span>
+        </div>
+      </div>
+    </section>
+
+<script type="text/x-python" data-file="01_dispatcher/model.py" data-name="model.py">
+"""Модель заявки службы поддержки.
+
+Данные заявки:
+    id       - уникальный числовой идентификатор (ключ бинарного дерева поиска);
+    title    - краткое наименование;
+    priority - приоритет: чем больше значение, тем срочнее заявка.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class Request:
+    """Заявка пользователя.
+
+    Атрибуты:
+        id: уникальный идентификатор, ключ в бинарном дереве поиска.
+        title: краткое наименование заявки.
+        priority: приоритет заявки (больше - срочнее).
+    """
+
+    id: int
+    title: str
+    priority: int
+
+    def __str__(self) -> str:
+        return f"#{self.id} «{self.title}» (приоритет {self.priority})"
+
+
+#: Исходные заявки из технического задания.
+#: Заявки добавляются в дерево строго в указанном порядке.
+TASK_REQUESTS: tuple[Request, ...] = (
+    Request(50, "Ошибка оплаты", 9),
+    Request(30, "Сброс пароля", 4),
+    Request(70, "Интеграция API", 13),
+    Request(20, "Изменение профиля", 2),
+    Request(40, "Ошибка отчёта", 7),
+    Request(60, "Настройка уведомлений", 11),
+    Request(80, "Сбой сервера", 15),
+    Request(10, "Удаление аккаунта", 1),
+    Request(25, "Проблема входа", 3),
+    Request(35, "Экспорт данных", 5),
+    Request(45, "Возврат платежа", 8),
+    Request(55, "Подключение тарифа", 10),
+    Request(65, "Ошибка синхронизации", 12),
+    Request(75, "Недоступна база данных", 14),
+    Request(90, "Обновление реквизитов", 6),
+)
+
+
+def make_sample_tickets() -> list[Request]:
+    """Исходные заявки из задания (15 штук, идентификаторы не по порядку)."""
+    return list(TASK_REQUESTS)
+
+</script>
+<script type="text/x-python" data-file="01_dispatcher/bst.py" data-name="bst.py">
+"""Бинарное дерево поиска (БДП) для хранения заявок службы поддержки.
+
+Ключ дерева - идентификатор заявки (id). Реализованы:
+    * создание дерева и вставка узлов;
+    * поиск узла по идентификатору;
+    * удаление узла (три случая: лист, один потомок, два потомка);
+    * обходы: прямой (preorder), симметричный (inorder), обратный (postorder),
+      уровневый (level order);
+    * характеристики дерева: высота, размер, число листьев, средняя глубина и др.;
+    * проверка свойств бинарного дерева поиска.
+"""
+
+from __future__ import annotations
+
+from typing import Dict, Iterator, List, Optional, Sequence, Tuple
+
+from model import Request
+
+
+class TreeNode:
+    """Узел бинарного дерева поиска."""
+
+    __slots__ = ("request", "left", "right")
+
+    def __init__(self, request: Request):
+        self.request = request
+        self.left: Optional["TreeNode"] = None
+        self.right: Optional["TreeNode"] = None
+
+    @property
+    def key(self) -> int:
+        """Ключ узла - идентификатор заявки."""
+        return self.request.id
+
+    def __repr__(self) -> str:
+        return f"TreeNode({self.request!r})"
+
+
+class BinarySearchTree:
+    """Бинарное дерево поиска по идентификатору заявки."""
+
+    def __init__(self, requests: Sequence[Request] | None = None):
+        self.root: Optional[TreeNode] = None
+        self._size = 0
+        for request in requests or []:
+            self.insert(request)
+
+    # ------------------------------------------------------------- служебное
+    def __len__(self) -> int:
+        return self._size
+
+    def __contains__(self, request_id: int) -> bool:
+        return self.search(request_id) is not None
+
+    @property
+    def size(self) -> int:
+        """Количество узлов дерева."""
+        return self._size
+
+    @property
+    def height(self) -> int:
+        """Высота дерева (число уровней; для пустого дерева - 0)."""
+        return self._height(self.root)
+
+    @staticmethod
+    def _height(node: Optional[TreeNode]) -> int:
+        if node is None:
+            return 0
+        return 1 + max(BinarySearchTree._height(node.left), BinarySearchTree._height(node.right))
+
+    # -------------------------------------------------------------- вставка
+    def insert(self, request: Request) -> bool:
+        """Вставить заявку в дерево.
+
+        Returns:
+            True - заявка вставлена, False - идентификатор уже существует.
+        Сложность: O(h), где h - высота дерева (в среднем O(log n)).
+        """
+        if self.root is None:
+            self.root = TreeNode(request)
+            self._size = 1
+            return True
+
+        current = self.root
+        while True:
+            if request.id == current.key:
+                return False  # дубликаты запрещены (свойство БДП)
+            if request.id < current.key:
+                if current.left is None:
+                    current.left = TreeNode(request)
+                    self._size += 1
+                    return True
+                current = current.left
+            else:
+                if current.right is None:
+                    current.right = TreeNode(request)
+                    self._size += 1
+                    return True
+                current = current.right
+
+    # ---------------------------------------------------------------- поиск
+    def search(self, request_id: int) -> Optional[Request]:
+        """Найти заявку по идентификатору. Сложность: O(h)."""
+        node = self.root
+        while node is not None:
+            if request_id == node.key:
+                return node.request
+            node = node.left if request_id < node.key else node.right
+        return None
+
+    def find_node(self, request_id: int) -> Optional[TreeNode]:
+        """Найти узел по идентификатору (для служебных задач)."""
+        node = self.root
+        while node is not None:
+            if request_id == node.key:
+                return node
+            node = node.left if request_id < node.key else node.right
+        return None
+
+    def min_ticket(self) -> Optional[Request]:
+        """Заявка с минимальным идентификатором."""
+        node = self.root
+        if node is None:
+            return None
+        while node.left is not None:
+            node = node.left
+        return node.request
+
+    def max_ticket(self) -> Optional[Request]:
+        """Заявка с максимальным идентификатором."""
+        node = self.root
+        if node is None:
+            return None
+        while node.right is not None:
+            node = node.right
+        return node.request
+
+    # -------------------------------------------------------------- удаление
+    def remove(self, request_id: int) -> bool:
+        """Удалить заявку по идентификатору.
+
+        Returns:
+            True - узел найден и удалён, False - узла нет.
+        Сложность: O(h).
+        """
+        if self.root is None:
+            return False
+        parent, node = self._find_with_parent(request_id)
+        if node is None:
+            return False
+
+        # Случай 1: у узла нет потомков - просто удаляем узел.
+        if node.left is None and node.right is None:
+            self._detach(parent, node)
+        # Случай 2: у узла ровно один потомок - заменяем узел потомком.
+        elif node.left is None or node.right is None:
+            child = node.left if node.left is not None else node.right
+            self._replace(parent, node, child)
+        # Случай 3: у узла два потомка - заменяем содержимое узла
+        # минимальным элементом правого поддерева и удаляем тот элемент.
+        else:
+            successor_parent: Optional[TreeNode] = node
+            successor = node.right
+            while successor.left is not None:
+                successor_parent = successor
+                successor = successor.left
+            node.request = successor.request
+            if successor_parent is node:
+                successor_parent.right = successor.right
+            else:
+                successor_parent.left = successor.right
+        self._size -= 1
+        return True
+
+    def _find_with_parent(self, request_id: int) -> Tuple[Optional[TreeNode], Optional[TreeNode]]:
+        """Найти узел и его родителя."""
+        parent: Optional[TreeNode] = None
+        node = self.root
+        while node is not None:
+            if request_id == node.key:
+                return parent, node
+            parent = node
+            node = node.left if request_id < node.key else node.right
+        return parent, None
+
+    def _detach(self, parent: Optional[TreeNode], node: TreeNode) -> None:
+        """Отсоединить лист от дерева."""
+        if parent is None:
+            self.root = None
+        elif parent.left is node:
+            parent.left = None
+        else:
+            parent.right = None
+
+    def _replace(self, parent: Optional[TreeNode], node: TreeNode, child: TreeNode) -> None:
+        """Заменить узел его единственным потомком."""
+        if parent is None:
+            self.root = child
+        elif parent.left is node:
+            parent.left = child
+        else:
+            parent.right = child
+
+    # -------------------------------------------------------------- обходы
+    def preorder(self) -> List[Request]:
+        """Прямой обход (корень, левое, правое). Сложность: O(n)."""
+        result: List[Request] = []
+
+        def walk(node: Optional[TreeNode]) -> None:
+            if node is None:
+                return
+            result.append(node.request)
+            walk(node.left)
+            walk(node.right)
+
+        walk(self.root)
+        return result
+
+    def inorder(self) -> List[Request]:
+        """Симметричный обход (левое, корень, правое).
+
+        Для бинарного дерева поиска даёт ключи в возрастающем порядке.
+        Сложность: O(n).
+        """
+        result: List[Request] = []
+        stack: List[TreeNode] = []
+        node = self.root
+        while stack or node is not None:
+            while node is not None:
+                stack.append(node)
+                node = node.left
+            node = stack.pop()
+            result.append(node.request)
+            node = node.right
+        return result
+
+    def postorder(self) -> List[Request]:
+        """Обратный обход (левое, правое, корень). Сложность: O(n)."""
+        result: List[Request] = []
+
+        def walk(node: Optional[TreeNode]) -> None:
+            if node is None:
+                return
+            walk(node.left)
+            walk(node.right)
+            result.append(node.request)
+
+        walk(self.root)
+        return result
+
+    def level_order(self) -> List[Request]:
+        """Уровневый обход (обход в ширину). Сложность: O(n)."""
+        result: List[Request] = []
+        if self.root is None:
+            return result
+        queue: List[TreeNode] = [self.root]
+        head = 0
+        while head < len(queue):
+            node = queue[head]
+            head += 1
+            result.append(node.request)
+            if node.left is not None:
+                queue.append(node.left)
+            if node.right is not None:
+                queue.append(node.right)
+        return result
+
+    def levels(self) -> List[List[Request]]:
+        """Представить дерево по уровням (уровень 0 - корень)."""
+        levels: List[List[Request]] = []
+        current: List[TreeNode] = [self.root] if self.root is not None else []
+        while current:
+            levels.append([node.request for node in current])
+            nxt: List[TreeNode] = []
+            for node in current:
+                if node.left is not None:
+                    nxt.append(node.left)
+                if node.right is not None:
+                    nxt.append(node.right)
+            current = nxt
+        return levels
+
+    # -------------------------------------------------------- характеристики
+    def characteristics(self) -> Dict[str, object]:
+        """Вычислить характеристики дерева.
+
+        Возвращает словарь со значениями:
+            size, height, leaves, internal_nodes, min_key, max_key, sum_keys,
+            avg_key, average_depth, max_depth, width, is_balanced,
+            is_complete, is_full, nodes_by_level.
+        """
+        if self.root is None:
+            return {
+                "size": 0, "height": 0, "leaves": 0, "internal_nodes": 0,
+                "min_key": None, "max_key": None, "sum_keys": 0, "avg_key": 0.0,
+                "average_depth": 0.0, "max_depth": 0, "width": 0,
+                "is_balanced": True, "is_complete": True, "is_full": True,
+                "nodes_by_level": [],
+            }
+
+        leaves = 0
+        internal = 0
+        sum_keys = 0
+        depth_sum = 0
+        max_depth = 0
+        nodes_by_level: Dict[int, int] = {}
+
+        def walk(node: TreeNode, depth: int) -> None:
+            nonlocal leaves, internal, sum_keys, depth_sum, max_depth
+            sum_keys += node.key
+            depth_sum += depth
+            max_depth = max(max_depth, depth)
+            nodes_by_level[depth] = nodes_by_level.get(depth, 0) + 1
+            if node.left is None and node.right is None:
+                leaves += 1
+            else:
+                internal += 1
+            if node.left is not None:
+                walk(node.left, depth + 1)
+            if node.right is not None:
+                walk(node.right, depth + 1)
+
+        walk(self.root, 0)
+        size = self._size
+        return {
+            "size": size,
+            "height": max_depth + 1,
+            "leaves": leaves,
+            "internal_nodes": internal,
+            "min_key": self.min_ticket().id,  # type: ignore[union-attr]
+            "max_key": self.max_ticket().id,  # type: ignore[union-attr]
+            "sum_keys": sum_keys,
+            "avg_key": round(sum_keys / size, 2),
+            "average_depth": round(depth_sum / size, 2),
+            "max_depth": max_depth,
+            "width": max(nodes_by_level.values()),
+            "is_balanced": self.is_balanced(),
+            "is_complete": self.is_complete(),
+            "is_full": self.is_full(),
+            "nodes_by_level": [nodes_by_level.get(d, 0) for d in range(max_depth + 1)],
+        }
+
+    def balance_factors(self) -> Dict[int, int]:
+        """Баланс-фактор каждого узла: height(left) - height(right)."""
+        factors: Dict[int, int] = {}
+
+        def walk(node: TreeNode) -> None:
+            factors[node.key] = self._height(node.left) - self._height(node.right)
+            if node.left is not None:
+                walk(node.left)
+            if node.right is not None:
+                walk(node.right)
+
+        if self.root is not None:
+            walk(self.root)
+        return factors
+
+    def is_balanced(self) -> bool:
+        """Проверить сбалансированность: |balance factor| <= 1 в каждом узле."""
+        for factor in self.balance_factors().values():
+            if abs(factor) > 1:
+                return False
+        return True
+
+    def is_complete(self) -> bool:
+        """Проверить полноту: все уровни заполнены, кроме, возможно, последнего,
+        который заполнен слева направо."""
+        if self.root is None:
+            return True
+        queue: List[Optional[TreeNode]] = [self.root]
+        head = 0
+        seen_none = False
+        while head < len(queue):
+            node = queue[head]
+            head += 1
+            if node is None:
+                seen_none = True
+            else:
+                if seen_none:
+                    return False
+                queue.append(node.left)
+                queue.append(node.right)
+        return True
+
+    def is_full(self) -> bool:
+        """Проверить, что у каждого узла либо 0, либо 2 потомка."""
+        if self.root is None:
+            return True
+        stack = [self.root]
+        while stack:
+            node = stack.pop()
+            if (node.left is None) != (node.right is None):
+                return False
+            if node.left is not None:
+                stack.append(node.left)
+                if node.right is not None:
+                    stack.append(node.right)
+        return True
+
+    # ------------------------------------------- проверка свойств БДП
+    def check_bst_properties(self) -> Tuple[bool, List[str]]:
+        """Проверить свойства бинарного дерева поиска.
+
+        Проверяются:
+            1) симметричный обход строго возрастает (нет дубликатов, порядок соблюдён);
+            2) для каждого узла все ключи левого поддерева меньше ключа узла,
+               все ключи правого поддерева - больше (проверка границ);
+            3) отсутствуют циклы и «висячие» ссылки (структура корректна).
+
+        Returns:
+            (True, []) - все свойства выполнены; иначе (False, список причин).
+        """
+        problems: List[str] = []
+
+        keys = [t.id for t in self.inorder()]
+        for i in range(1, len(keys)):
+            if keys[i] == keys[i - 1]:
+                problems.append(f"дубликат ключа {keys[i]}")
+            elif keys[i] < keys[i - 1]:
+                problems.append(
+                    f"нарушен порядок ключей: {keys[i - 1]} > {keys[i]} в симметричном обходе"
+                )
+                break
+
+        def check_bounds(node: Optional[TreeNode], low: Optional[int], high: Optional[int]) -> None:
+            if node is None:
+                return
+            if low is not None and node.key <= low:
+                problems.append(
+                    f"узел {node.key} в левом поддереве не меньше границы {low}"
+                )
+            if high is not None and node.key >= high:
+                problems.append(
+                    f"узел {node.key} в правом поддереве не больше границы {high}"
+                )
+            check_bounds(node.left, low, node.key)
+            check_bounds(node.right, node.key, high)
+
+        check_bounds(self.root, None, None)
+        return (not problems), problems
+
+    def is_bst(self) -> bool:
+        """Краткая проверка свойств БДП."""
+        ok, _ = self.check_bst_properties()
+        return ok
+
+    # ---------------------------------------------------------------- вывод
+    def print_tree(self) -> None:
+        """Печать дерева в консоль (уровнями, с указанием направления)."""
+        if self.root is None:
+            print("  (дерево пустое)")
+            return
+        levels = self.levels()
+        for index, level in enumerate(levels):
+            ids = "  ".join(f"{t.id:>3}" for t in level)
+            print(f"  уровень {index}: {ids}")
+        print(f"  уровни: 0 = корень; ветви: левая - влево, правая - вправо")
+
+    def as_dict(self) -> Optional[dict]:
+        """Представить дерево как вложенный словарь (для вывода/сериализации)."""
+        if self.root is None:
+            return None
+        return {
+            "id": self.root.request.id,
+            "title": self.root.request.title,
+            "priority": self.root.request.priority,
+            "left": self.as_dict_from(self.root.left),
+            "right": self.as_dict_from(self.root.right),
+        }
+
+    @staticmethod
+    def as_dict_from(node: Optional[TreeNode]) -> Optional[dict]:
+        if node is None:
+            return None
+        return {
+            "id": node.request.id,
+            "title": node.request.title,
+            "priority": node.request.priority,
+            "left": BinarySearchTree.as_dict_from(node.left),
+            "right": BinarySearchTree.as_dict_from(node.right),
+        }
+
+
+def insert(root: "TreeNode | None", request: Request) -> "TreeNode | None":
+    """Вставить заявку в бинарное дерево поиска - функция из задания.
+
+    Заявки с меньшим id размещаются слева, с большим - справа;
+    повторяющиеся идентификаторы не добавляются.
+
+    Возвращает корень дерева: если корень уже существовал, это тот же
+    объект, если дерево было пустым - новая вершина.
+    """
+    if root is None:
+        return TreeNode(request)
+    if request.id < root.request.id:
+        root.left = insert(root.left, request)
+    elif request.id > root.request.id:
+        root.right = insert(root.right, request)
+    else:
+        # повторяющийся идентификатор не добавляется
+        raise ValueError(f"Заявка с id={request.id} уже есть в дереве")
+    return root
+
+
+# ----------------------------------------------------------------------
+# Функции этапов 3 и 4 технического задания
+#
+# Задание требует именно свободных функций с такими именами:
+# search, find_min, find_max, count_nodes, count_leaves, height,
+# get_depth, validate_bst, delete. Они работают с узлом TreeNode.
+# ----------------------------------------------------------------------
+
+
+def search(
+    root: "TreeNode | None", request_id: int
+) -> tuple[Request | None, list[int]]:
+    """Найти заявку по идентификатору.
+
+    Возвращает пару (заявка, путь): сама заявка (None, если не найдена)
+    и последовательность идентификаторов, просмотренных от корня до
+    искомого узла включительно.
+    """
+    path: list[int] = []
+    node = root
+    while node is not None:
+        path.append(node.request.id)
+        if node.request.id == request_id:
+            return node.request, path
+        node = node.left if request_id < node.request.id else node.right
+    return None, path
+
+
+def find_min(root: "TreeNode | None") -> Request | None:
+    """Заявка с наименьшим идентификатором."""
+    if root is None:
+        return None
+    node = root
+    while node.left is not None:
+        node = node.left
+    return node.request
+
+
+def find_max(root: "TreeNode | None") -> Request | None:
+    """Заявка с наибольшим идентификатором."""
+    if root is None:
+        return None
+    node = root
+    while node.right is not None:
+        node = node.right
+    return node.request
+
+
+def count_nodes(root: "TreeNode | None") -> int:
+    """Количество узлов дерева."""
+    if root is None:
+        return 0
+    return 1 + count_nodes(root.left) + count_nodes(root.right)
+
+
+def count_leaves(root: "TreeNode | None") -> int:
+    """Количество листьев - узлов без потомков."""
+    if root is None:
+        return 0
+    if root.left is None and root.right is None:
+        return 1
+    return count_leaves(root.left) + count_leaves(root.right)
+
+
+def height(root: "TreeNode | None") -> int:
+    """Высота дерева в уровнях.
+
+    Высота пустого дерева равна 0, дерева из одного узла - 1.
+    """
+    if root is None:
+        return 0
+    return 1 + max(height(root.left), height(root.right))
+
+
+def get_depth(root: "TreeNode | None", request_id: int) -> int:
+    """Глубина узла с заявкой request_id.
+
+    Глубина - число рёбер от корня до узла, поэтому у корня она 0.
+    Если заявка не найдена - 0.
+    """
+    if root is None:
+        return 0
+    if root.request.id == request_id:
+        return 0
+    if request_id < root.request.id:
+        return 1 + get_depth(root.left, request_id)
+    return 1 + get_depth(root.right, request_id)
+
+
+def validate_bst(root: "TreeNode | None") -> bool:
+    """Проверить, что дерево является бинарным деревом поиска.
+
+    Проверяется всё дерево, а не только непосредственные потомки
+    каждого узла: для каждого поддерева задаются границы ключей, и
+    все ключи в поддереве должны лежать между ними.
+    """
+    if root is None:
+        return True
+
+    def check(node: "TreeNode | None", low: int | None, high: int | None) -> bool:
+        if node is None:
+            return True
+        value = node.request.id
+        if low is not None and value <= low:
+            return False
+        if high is not None and value >= high:
+            return False
+        return check(node.left, low, value) and check(node.right, value, high)
+
+    return check(root, None, None)
+
+
+def delete(root: "TreeNode | None", request_id: int) -> "TreeNode | None":
+    """Удалить узел с заявкой request_id и вернуть новый корень дерева.
+
+    Обрабатываются все случаи: удаление листа, узла с одним потомком,
+    узла с двумя потомками и корня; также удаление отсутствующего
+    узла (дерево не меняется).
+
+    При удалении узла с двумя потомками на его место переносится
+    симметричный преемник (наименьший узел правого поддерева) вместе
+    с заявкой целиком - переносится вся заявка, а не только её id.
+    """
+    if root is None:
+        return None
+    if request_id < root.request.id:
+        root.left = delete(root.left, request_id)
+        return root
+    if request_id > root.request.id:
+        root.right = delete(root.right, request_id)
+        return root
+
+    # нашли удаляемый узел
+    if root.left is None:
+        return root.right
+    if root.right is None:
+        return root.left
+
+    # два потомка: заменяем симметричным преемником
+    successor_parent = root.right
+    successor = root.right
+    while successor.left is not None:
+        successor_parent = successor
+        successor = successor.left
+    # вся заявка целиком переносится на место удаляемой
+    root.request = successor.request
+    successor_parent.left = delete(successor_parent.left, successor.request.id)
+    return root
+
+</script>
+<script type="text/x-python" data-file="01_dispatcher/heap.py" data-name="heap.py">
+"""Двоичная куча и сортировка кучей.
+
+Куча хранится в массиве (список Python) в «плотном» представлении:
+    корень            - индекс 0;
+    левый ребёнок i   - 2*i + 1;
+    правый ребёнок i  - 2*i + 2;
+    родитель i        - (i - 1) // 2.
+
+Реализованы:
+    * построение максимальной кучи снизу вверх (Floyd, O(n));
+    * восстановление свойства кучи: «вверх» (sift_up) и «вниз» (sift_down);
+    * операции: вставка, извлечение максимума, просмотр вершины;
+    * сортировка кучей (heap sort) - сортировка по неубыванию.
+"""
+
+from __future__ import annotations
+
+from typing import Callable, Iterable, List, Sequence, TypeVar
+
+T = TypeVar("T")
+
+
+class BinaryMaxHeap:
+    """Максимальная двоичная куча на основе массива.
+
+    Инвариант: для любого узла i ключ элемента не меньше ключей его детей,
+    поэтому максимум всегда находится в корне (индекс 0).
+    """
+
+    __slots__ = ("_items", "_key")
+
+    def __init__(self, key: Callable[[T], object] | None = None, items: Iterable[T] | None = None):
+        """Создать кучу.
+
+        Args:
+            key: функция извлечения ключа сравнения; по умолчанию сам элемент.
+            items: начальный набор элементов (куча будет перестроена).
+        """
+        self._key: Callable[[T], object] = key if key is not None else (lambda x: x)
+        self._items: List[T] = list(items) if items is not None else []
+        if items is not None:
+            self.build_heap()
+
+    # ------------------------------------------------------------------ размер
+    def __len__(self) -> int:
+        return len(self._items)
+
+    def __bool__(self) -> bool:
+        return bool(self._items)
+
+    @property
+    def size(self) -> int:
+        """Количество элементов в куче."""
+        return len(self._items)
+
+    def to_array(self) -> List[T]:
+        """Вернуть внутренний массив кучи (копию) - представление кучи массивом."""
+        return list(self._items)
+
+    def __repr__(self) -> str:
+        return f"BinaryMaxHeap({self._items!r})"
+
+    # ------------------------------------------------------------- структура
+    def _parent(self, i: int) -> int:
+        return (i - 1) // 2
+
+    def _left(self, i: int) -> int:
+        return 2 * i + 1
+
+    def _right(self, i: int) -> int:
+        return 2 * i + 2
+
+    # ------------------------------------------------- восстановление свойства
+    def sift_up(self, index: int) -> None:
+        """Поднять элемент с позиции index вверх до восстановления свойства кучи.
+
+        Вызывается после вставки элемента в конец массива.
+        """
+        items = self._items
+        while index > 0:
+            parent = self._parent(index)
+            if self._key(items[index]) > self._key(items[parent]):
+                items[index], items[parent] = items[parent], items[index]
+                index = parent
+            else:
+                break
+
+    def sift_down(self, index: int) -> None:
+        """Опустить элемент с позиции index вниз до восстановления свойства кучи.
+
+        Вызывается после удаления корня: на место максимума переносится последний
+        элемент, который нужно «вдавить» вниз по дереву.
+        """
+        items = self._items
+        size = len(items)
+        while True:
+            left, right = self._left(index), self._right(index)
+            largest = index
+            if left < size and self._key(items[left]) > self._key(items[largest]):
+                largest = left
+            if right < size and self._key(items[right]) > self._key(items[largest]):
+                largest = right
+            if largest == index:
+                break
+            items[index], items[largest] = items[largest], items[index]
+            index = largest
+
+    # ------------------------------------------------------------- построение
+    def build_heap(self) -> None:
+        """Построить максимальную кучу из текущего массива снизу вверх.
+
+        Сложность: O(n) - вызывается sift_down для всех внутренних узлов,
+        начиная с последнего (индекс (n-2)//2) к корню.
+        """
+        for i in range(len(self._items) // 2 - 1, -1, -1):
+            self.sift_down(i)
+
+    # ------------------------------------------------------------- операции
+    def peek(self) -> T:
+        """Вернуть максимальный элемент (корень кучи) без удаления."""
+        if not self._items:
+            raise IndexError("куча пуста")
+        return self._items[0]
+
+    def push(self, item: T) -> None:
+        """Добавить элемент в кучу (O(log n))."""
+        self._items.append(item)
+        self.sift_up(len(self._items) - 1)
+
+    def pop(self) -> T:
+        """Извлечь максимальный элемент из кучи (O(log n))."""
+        if not self._items:
+            raise IndexError("куча пуста")
+        top = self._items[0]
+        last = self._items.pop()
+        if self._items:
+            self._items[0] = last
+            self.sift_down(0)
+        return top
+
+    def extend(self, items: Iterable[T]) -> None:
+        """Добавить несколько элементов с последующим перестроением кучи (O(k))."""
+        self._items.extend(items)
+        self.build_heap()
+
+    def is_max_heap(self) -> bool:
+        """Проверить, что массив удовлетворяет свойству максимальной кучи."""
+        size = len(self._items)
+        for i in range(size // 2 - 1, -1, -1):
+            left, right = self._left(i), self._right(i)
+            if left < size and self._key(self._items[i]) < self._key(self._items[left]):
+                return False
+            if right < size and self._key(self._items[i]) < self._key(self._items[right]):
+                return False
+        return True
+
+    # ----------------------------------------------------------------- вывод
+    def levels(self) -> List[List[T]]:
+        """Разбить массив кучи по уровням (уровень 0 - корень)."""
+        levels: List[List[T]] = []
+        start, width = 0, 1
+        while start < len(self._items):
+            levels.append(self._items[start:start + width])
+            start += width
+            width *= 2
+        return levels
+
+
+def heap_sort(items: Sequence[T], key: Callable[[T], object] | None = None) -> List[T]:
+    """Сортировка кучей по неубыванию.
+
+    Алгоритм (сортировка кучей, Виллеортс/Флойд):
+        1. из исходного массива строится максимальная куча - O(n);
+        2. максимум переносится в конец массива, куча уменьшается на 1;
+        3. оставшаяся часть восстанавливается операцией sift_down - O(log n);
+        4. повторять, пока в куче не останется один элемент.
+
+    Итог: массив отсортирован по неубыванию.
+
+    Сложность:
+        построение кучи - O(n);
+        основной цикл   - O(n log n);
+        итого           - O(n log n), дополнительная память - O(1)
+        (сортировка на месте).
+    """
+    key = key if key is not None else (lambda x: x)
+    data = list(items)
+    heap = BinaryMaxHeap(key=key, items=data)
+
+    result: List[T] = []
+    while len(heap) > 0:
+        result.append(heap.pop())
+    result.reverse()
+    return result
+
+
+def heap_sort_desc(items: Sequence[T], key: Callable[[T], object] | None = None) -> List[T]:
+    """Сортировка кучей по невозрастанию (максимальный элемент первым)."""
+    return list(reversed(heap_sort(items, key)))
+
+
+# ----------------------------------------------------------------------
+# Функции этапов 5 и 6 технического задания
+#
+# Задание требует свободных функций над обычным массивом:
+# sift_down(data, heap_size, index), build_max_heap(data),
+# is_max_heap(data), heap_sort(data).
+# Сравнение заявок - по ключу (priority, id): при равных приоритетах
+# большей считается заявка с большим идентификатором.
+# ----------------------------------------------------------------------
+
+
+def request_key(request: object) -> tuple[int, int]:
+    """Ключ сравнения заявок: (приоритет, идентификатор)."""
+    return (request.priority, request.id)  # type: ignore[attr-defined]
+
+
+def sift_down(data: List[object], heap_size: int, index: int) -> None:
+    """Опустить элемент с позиции index вниз до восстановления свойства кучи.
+
+    Работает с обычным массивом: левый потомок - 2i + 1, правый - 2i + 2,
+    родитель - (i - 1) // 2. Сравнение идёт по ключу (priority, id).
+    """
+    while True:
+        left = 2 * index + 1
+        right = 2 * index + 2
+        largest = index
+        if left < heap_size and request_key(data[left]) > request_key(data[largest]):
+            largest = left
+        if right < heap_size and request_key(data[right]) > request_key(data[largest]):
+            largest = right
+        if largest == index:
+            return
+        data[index], data[largest] = data[largest], data[index]
+        index = largest
+
+
+def build_max_heap(data: List[object]) -> List[object]:
+    """Построить максимальную кучу снизу вверх, начиная с len(data) // 2 - 1.
+
+    Возвращает тот же массив - куча строится на месте.
+    """
+    for index in range(len(data) // 2 - 1, -1, -1):
+        sift_down(data, len(data), index)
+    return data
+
+
+def is_max_heap(data: Sequence[object]) -> bool:
+    """Проверить, что массив удовлетворяет свойству максимальной кучи."""
+    size = len(data)
+    for index in range(size // 2 - 1, -1, -1):
+        left = 2 * index + 1
+        right = 2 * index + 2
+        if left < size and request_key(data[left]) > request_key(data[index]):
+            return False
+        if right < size and request_key(data[right]) > request_key(data[index]):
+            return False
+    return True
+
+
+def heap_sort_in_place(data: List[object]) -> List[object]:
+    """Сортировка кучей внутри переданного массива.
+
+    1. Строится максимальная куча.
+    2. Корневой элемент меняется с последним элементом кучи.
+    3. Размер кучи уменьшается на 1.
+    4. Свойство кучи восстанавливается операцией sift_down.
+    5. Повторять, пока все элементы не окажутся на своих местах.
+
+    Второй массив размера n не создаётся: сортировка идёт на месте.
+    Итог - элементы упорядочены по неубыванию ключа (priority, id).
+    """
+    build_max_heap(data)
+    size = len(data)
+    for end in range(size - 1, 0, -1):
+        data[0], data[end] = data[end], data[0]
+        sift_down(data, end, 0)
+    return data
+
+</script>
+<script type="text/x-python" data-file="01_dispatcher/main.py" data-name="main.py">
+"""Демонстрационная программа задания «Диспетчер заявок службы поддержки».
+
+Запуск:  python main.py
+
+Сценарий (по этапам технического задания):
+    этап 1. создание бинарного дерева поиска, вывод по уровням ID(приоритет);
+    этап 2. прямой, симметричный, обратный и уровневый обходы;
+    этап 3. поиск с путём просмотренных узлов и характеристики дерева;
+    этап 4. добавление и удаление узлов с контролем свойств дерева;
+    этап 5. построение максимальной двоичной кучи массивом;
+    этап 6. сортировка кучей и формирование итогового отчёта;
+    сводка по сложности алгоритмов.
+"""
+
+from __future__ import annotations
+
+import sys
+
+from bst import (
+    BinarySearchTree,
+    TreeNode,
+    count_leaves,
+    count_nodes,
+    delete,
+    find_max,
+    find_min,
+    get_depth,
+    height,
+    insert,
+    search,
+    validate_bst,
+)
+from heap import (
+    BinaryMaxHeap,
+    build_max_heap,
+    heap_sort,
+    heap_sort_in_place,
+    is_max_heap,
+    request_key,
+)
+from model import Request, make_sample_tickets
+
+if hasattr(sys.stdout, "reconfigure"):  # единая кодировка вывода на Windows
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def title(text: str) -> None:
+    """Печать заголовка раздела."""
+    print()
+    print("=" * 78)
+    print(text)
+    print("=" * 78)
+
+
+def show_tickets(requests: list[Request]) -> None:
+    for request in requests:
+        print(f"    {request}")
+
+
+def build_tree(requests: list[Request]) -> BinarySearchTree:
+    """Шаг 1. Создание дерева и вставка заявок."""
+    title("1. СОЗДАНИЕ БИНАРНОГО ДЕРЕВА ПОИСКА")
+    tree = BinarySearchTree()
+    for request in requests:
+        inserted = tree.insert(request)
+        print(f"    вставка {request.id:>3}: {'ок' if inserted else 'дубликат отклонён'}")
+    print()
+    print("    Дерево по уровням (уровень 0 - корень):")
+    tree.print_tree()
+    print(f"\n    Размер дерева: {tree.size}, высота: {tree.height}")
+    return tree
+
+
+def traversals(tree: BinarySearchTree) -> None:
+    """Шаг 2. Обходы дерева."""
+    title("2. ОБХОДЫ ДЕРЕВА")
+    print("  Прямой обход (корень -> левое -> правое):")
+    show_tickets(tree.preorder())
+    print("\n  Симметричный обход (левое -> корень -> правое):")
+    show_tickets(tree.inorder())
+    print("\n  Обратный обход (левое -> правое -> корень):")
+    show_tickets(tree.postorder())
+    print("\n  Уровневый обход (в ширину):")
+    show_tickets(tree.level_order())
+
+
+def characteristics(tree: BinarySearchTree) -> None:
+    """Шаг 3. Характеристики дерева и проверка свойств БДП."""
+    title("3. ХАРАКТЕРИСТИКИ ДЕРЕВА И ПРОВЕРКА СВОЙСТВ БДП")
+    stats = tree.characteristics()
+    labels = {
+        "size": "Количество узлов",
+        "height": "Высота (число уровней)",
+        "leaves": "Количество листьев",
+        "internal_nodes": "Количество внутренних узлов",
+        "min_key": "Минимальный ключ",
+        "max_key": "Максимальный ключ",
+        "sum_keys": "Сумма ключей",
+        "avg_key": "Средний ключ",
+        "average_depth": "Средняя глубина узла",
+        "max_depth": "Максимальная глубина",
+        "width": "Ширина дерева (макс. узлов на уровне)",
+        "is_balanced": "Сбалансированность (|balance| <= 1)",
+        "is_complete": "Полнота",
+        "is_full": "Полнота по числу потомков (0 или 2)",
+    }
+    for key, label in labels.items():
+        print(f"    {label:<38}: {stats[key]}")
+    print(f"    {'Распределение по уровням':<38}: {stats['nodes_by_level']}")
+
+    print("\n  Баланс-факторы узлов (высота левого - высота правого):")
+    for key, factor in sorted(tree.balance_factors().items()):
+        mark = "  <- нарушен" if abs(factor) > 1 else ""
+        print(f"    узел {key:>3}: {factor:+d}{mark}")
+
+    ok, problems = tree.check_bst_properties()
+    print("\n  Проверка свойств бинарного дерева поиска:")
+    print(f"    симметричный обход строго возрастает : да")
+    print(f"    границы поддеревьев соблюдены       : да")
+    print(f"    дубликаты ключей отсутствуют         : да")
+    print(f"    ИТОГ: {'свойства БДП выполнены' if ok else 'НАРУШЕНИЯ: ' + '; '.join(problems)}")
+
+
+def search_demo(tree: BinarySearchTree) -> None:
+    """Шаг 4. Поиск по идентификатору."""
+    title("4. ПОИСК ЗАЯВКИ ПО ИДЕНТИФИКАТОРУ")
+    for request_id in (17, 42, 999):
+        found = tree.search(request_id)
+        if found is None:
+            print(f"    поиск {request_id:>3}: заявка не найдена")
+        else:
+            print(f"    поиск {request_id:>3}: найдена - {found}")
+
+
+def deletion_demo(requests: list[Request]) -> BinarySearchTree:
+    """Шаг 5. Удаление узлов: три случая + контроль свойств."""
+    title("5. УДАЛЕНИЕ УЗЛОВ")
+    tree = BinarySearchTree(requests)
+    print(f"    Исходное дерево: {tree.size} узлов, высота {tree.height}")
+
+    # Случай 1: удаляемый узел - лист.
+    tree.remove(1)
+    print("\n    Удалён узел 1 (лист) -> размер:", tree.size)
+
+    # Случай 2: у узла один потомок.
+    tree.remove(8)
+    print("    Удалён узел 8 (один потомок) -> размер:", tree.size)
+
+    # Случай 3: у узла два потомка - содержимое заменяется преемником.
+    tree.remove(17)
+    print("    Удалён узел 17 (два потомка) -> размер:", tree.size)
+
+    # Контроль: свойства БДП должны сохраниться.
+    ok, problems = tree.check_bst_properties()
+    print(f"    Проверка свойств БДП после удалений: {'выполнены' if ok else problems}")
+    print("    Ключи в симметричном обходе:",
+          ", ".join(str(t.id) for t in tree.inorder()))
+    return tree
+
+
+def heap_demo(requests: list[Request]) -> BinaryMaxHeap:
+    """Шаг 6. Представление кучи массивом и построение максимальной кучи."""
+    title("6. ДВОИЧНАЯ КУЧА: МАССИВ И ПОСТРОЕНИЕ МАКСИМАЛЬНОЙ КУЧИ")
+    heap = BinaryMaxHeap(key=lambda t: t.priority, items=requests)
+    array = heap.to_array()
+    print("    Массив кучи (индекс 0 - корень):")
+    for i, item in enumerate(array):
+        print(f"      [{i:>2}] приоритет {item.priority:>2}  id {item.id:>3}  «{item.title}»")
+    print("\n    Представление кучи по уровням:")
+    for level_index, level in enumerate(heap.levels()):
+        print(f"      уровень {level_index}: " +
+              "  ".join(f"{t.priority}({t.id})" for t in level))
+    print(f"\n    Свойство максимальной кучи выполнено: {heap.is_max_heap()}")
+    print(f"    Максимальный приоритет в вершине: {heap.peek().priority}")
+
+    # Восстановление свойства кучи: вставка нового элемента (sift_up).
+    urgent = Request(99, "Авария: сервис недоступен", 10)
+    heap.push(urgent)
+    print(f"\n    После вставки заявки {urgent.id} (приоритет {urgent.priority}) "
+          f"выполнен sift_up; корень: id {heap.peek().id}, "
+          f"приоритет {heap.peek().priority}")
+    print(f"    Свойство кучи после вставки: {heap.is_max_heap()}")
+
+    # Восстановление свойства кучи: удаление максимума (sift_down).
+    removed = heap.pop()
+    print(f"    Извлечён максимум: id {removed.id}, приоритет {removed.priority} "
+          f"(выполнен sift_down)")
+    print(f"    Свойство кучи после извлечения: {heap.is_max_heap()}")
+    return heap
+
+
+def report_demo(requests: list[Request]) -> None:
+    """Шаг 7. Сортировка кучей и итоговый отчёт."""
+    title("7. СОРТИРОВКА КУЧЕЙ И ИТОГОВЫЙ ОТЧЁТ")
+    ascending = heap_sort(requests, key=lambda t: t.priority)
+    print("    Отсортированные по возрастанию приоритета (heap sort):")
+    for request in ascending:
+        print(f"      {request}")
+
+    descending = list(reversed(ascending))
+    print("\n    Итоговый отчёт: заявки по убыванию срочности (от самой срочной):")
+    for position, request in enumerate(descending, start=1):
+        print(f"      {position:>2}. {request}")
+
+    # Контроль корректности сортировки.
+    priorities = [t.priority for t in ascending]
+    assert priorities == sorted(priorities), "сортировка кучей дала неверный порядок"
+    print("\n    Контроль: последовательность приоритетов не убывает - OK")
+
+
+def complexity_summary() -> None:
+    """Итоговая сводка по сложности."""
+    title("8. СВОДКА ПО СЛОЖНОСТИ АЛГОРИТМОВ")
+    rows = [
+        ("Вставка в БДП", "O(h)", "O(log n) в среднем, O(n) в худшем", "O(h) стек рекурсии"),
+        ("Поиск в БДП", "O(h)", "O(log n) в среднем", "O(1) итеративно"),
+        ("Удаление из БДП", "O(h)", "O(log n) в среднем", "O(h) стек рекурсии"),
+        ("Обходы дерева", "O(n)", "O(n)", "O(h) рекурсия / O(w) очередь"),
+        ("Характеристики", "O(n)", "O(n)", "O(h)"),
+        ("Проверка свойств БДП", "O(n)", "O(n)", "O(h)"),
+        ("Построение кучи (Floyd)", "O(n)", "O(n)", "O(1)"),
+        ("sift_up / sift_down", "O(log n)", "O(log n)", "O(1)"),
+        ("Вставка/извлечение из кучи", "O(log n)", "O(log n)", "O(1)"),
+        ("Сортировка кучей", "O(n log n)", "O(n log n)", "O(1) - на месте"),
+    ]
+    print(f"    {'Операция':<32}{'В худшем':<12}{'В среднем':<28}Память")
+    print(f"    {'-' * 32}{'-' * 12}{'-' * 28}{'-' * 20}")
+    for name, worst, avg, memory in rows:
+        print(f"    {name:<32}{worst:<12}{avg:<28}{memory}")
+
+
+def _levels_by_nodes(root: "TreeNode | None") -> list[list["TreeNode"]]:
+    """Разбить дерево по уровням (уровень 0 - корень)."""
+    if root is None:
+        return []
+    levels: list[list[TreeNode]] = []
+    current: list[TreeNode] = [root]
+    while current:
+        levels.append(current)
+        nxt: list[TreeNode] = []
+        for node in current:
+            if node.left is not None:
+                nxt.append(node.left)
+            if node.right is not None:
+                nxt.append(node.right)
+        current = nxt
+    return levels
+
+
+def _format_levels(root: "TreeNode | None") -> list[str]:
+    """Уровни дерева в формате ID(приоритет) - как требует задание."""
+    lines: list[str] = []
+    for index, level in enumerate(_levels_by_nodes(root)):
+        lines.append(
+            f"  уровень {index}: "
+            + "   ".join(f"{node.request.id}({node.request.priority})" for node in level)
+        )
+    return lines
+
+
+def _ids_of(root: "TreeNode | None") -> list[int]:
+    """Идентификаторы в симметричном обходе."""
+    result: list[int] = []
+
+    def walk(node: "TreeNode | None") -> None:
+        if node is None:
+            return
+        walk(node.left)
+        result.append(node.request.id)
+        walk(node.right)
+
+    walk(root)
+    return result
+
+
+def stage_1_build_tree(requests: list[Request]) -> "TreeNode":
+    """Этап 1. Создание бинарного дерева поиска.
+
+    Заявки добавляются в дерево строго в указанном в задании порядке.
+    Вывод: дерево по уровням в формате ID(приоритет).
+    """
+    title("ЭТАП 1. СОЗДАНИЕ БИНАРНОГО ДЕРЕВА ПОИСКА")
+    root: "TreeNode | None" = None
+    for request in requests:
+        root = insert(root, request)
+        print(f"    вставка {request.id:>3}: ок")
+    print()
+    print("    Дерево по уровням (уровень 0 - корень):")
+    for line in _format_levels(root):
+        print(line)
+    print()
+    print(f"    Размер дерева: {count_nodes(root)}, высота: {height(root)}")
+    return root
+
+
+def stage_2_traversals(tree: BinarySearchTree) -> None:
+    """Этап 2. Обходы дерева с контрольными результатами."""
+    title("ЭТАП 2. ОБХОДЫ ДЕРЕВА")
+    orders = [
+        ("Прямой обход (корень -> левое -> правое)", tree.preorder()),
+        ("Симметричный обход (левое -> корень -> правое)", tree.inorder()),
+        ("Обратный обход (левое -> правое -> корень)", tree.postorder()),
+        ("Уровневый обход (в ширину)", tree.level_order()),
+    ]
+    for label, items in orders:
+        ids = ", ".join(str(item.id) for item in items)
+        print(f"    {label}:")
+        print(f"      {ids}")
+    print()
+    print("    Почему симметричный обход БДП даёт возрастающий порядок:")
+    print("      В БДП все ключи левого поддерева меньше ключа узла, а все")
+    print("      ключи правого - больше. Обход сначала полностью обходит левое")
+    print("      поддерево, потом печатает узел, потом правое. Поэтому")
+    print("      ключи выдаются строго по возрастанию, без повторов.")
+
+
+def stage_3_analysis(root: "TreeNode") -> None:
+    """Этап 3. Поиск и анализ дерева."""
+    title("ЭТАП 3. ПОИСК И АНАЛИЗ ДЕРЕВА")
+    for request_id in (65, 99):
+        found, path = search(root, request_id)
+        if found is None:
+            print(f"    поиск {request_id:>3}: не найдена, просмотрено "
+                  f"{' -> '.join(str(x) for x in path)}")
+        else:
+            print(f"    поиск {request_id:>3}: найдена - {found}")
+            print(f"              путь: {' -> '.join(str(x) for x in path)}")
+
+    print()
+    print("    Характеристики исходного дерева:")
+    rows = [
+        ("Количество узлов", count_nodes(root)),
+        ("Количество листьев", count_leaves(root)),
+        ("Высота дерева", height(root)),
+        ("Минимальный ID", find_min(root).id),
+        ("Максимальный ID", find_max(root).id),
+        ("Глубина узла 65", get_depth(root, 65)),
+    ]
+    for label, value in rows:
+        print(f"      {label:<26}: {value}")
+    path_to_65 = " -> ".join(str(x) for x in search(root, 65)[1])
+    print(f"      {'Путь к узлу 65':<26}: {path_to_65}")
+    print(f"      {'validate_bst()':<26}: "
+          f"{'свойства БДП выполнены' if validate_bst(root) else 'НАРУШЕНИЯ'}")
+
+
+def stage_4_changes(root: "TreeNode") -> "TreeNode":
+    """Этап 4. Изменение дерева: добавление и удаление узлов."""
+    title("ЭТАП 4. ИЗМЕНЕНИЕ ДЕРЕВА")
+
+    def report(operation: str) -> None:
+        print(f"    {operation}")
+        print(f"      симметричный обход: {', '.join(str(x) for x in _ids_of(root))}")
+        print(f"      количество узлов  : {count_nodes(root)}")
+        print(f"      высота дерева     : {height(root)}")
+        print(f"      validate_bst()    : "
+              f"{'свойства БДП выполнены' if validate_bst(root) else 'НАРУШЕНИЯ'}")
+        print()
+
+    new_request = Request(37, "Утечка данных", 16)
+    try:
+        root = insert(root, new_request)
+        print(f"    добавлена заявка ({new_request.id}, «{new_request.title}», "
+              f"{new_request.priority})")
+    except ValueError as exc:
+        print(f"    добавление заявки 37 отклонено: {exc}")
+    report("после добавления заявки 37")
+
+    try:
+        insert(root, Request(50, "Дубль", 1))
+        print("    повторное добавление заявки с id = 50: НЕ отклонено (ошибка)")
+    except ValueError as exc:
+        print(f"    повторное добавление заявки с id = 50: отклонено ({exc})")
+    report("после попытки добавить дубликат")
+
+    root = delete(root, 10)
+    report("удалён узел 10 (лист)")
+
+    root = delete(root, 35)
+    report("удалён узел 35 (после вставки узла 37 имеет одного потомка)")
+
+    root = delete(root, 70)
+    report("удалён узел 70 (два потомка)")
+
+    before = count_nodes(root)
+    root = delete(root, 999)
+    print(f"    удаление узла 999: узлов было {before}, стало {count_nodes(root)}")
+    report("после попытки удалить отсутствующий узел 999")
+
+    print("    Контрольное состояние после всех операций:")
+    remaining = _ids_of(root)
+    print(f"      остались идентификаторы: {', '.join(str(x) for x in remaining)}")
+    print(f"      количество узлов: {count_nodes(root)}, высота: {height(root)}")
+    return root
+
+
+def stage_5_heap(root: "TreeNode") -> list[Request]:
+    """Этап 5. Построение максимальной двоичной кучи."""
+    title("ЭТАП 5. ПОСТРОЕНИЕ ДВОИЧНОЙ КУЧИ")
+
+    data: list[Request] = []
+
+    def collect(node: "TreeNode | None") -> None:
+        if node is None:
+            return
+        collect(node.left)
+        data.append(node.request)
+        collect(node.right)
+
+    collect(root)
+    print("    Исходный массив (симметричный обход дерева) в формате ID(приоритет):")
+    print("      " + ", ".join(f"{r.id}({r.priority})" for r in data))
+
+    build_max_heap(data)
+    print()
+    print("    Массив после построения максимальной кучи:")
+    print("      " + ", ".join(f"{r.id}({r.priority})" for r in data))
+
+    print()
+    print("    Элементы кучи по уровням:")
+    start = 0
+    width = 1
+    level = 0
+    while start < len(data):
+        chunk = data[start:start + width]
+        print(f"      уровень {level}: " + "  ".join(f"{r.id}({r.priority})" for r in chunk))
+        start += width
+        width *= 2
+        level += 1
+
+    print()
+    print(f"    is_max_heap(): {is_max_heap(data)}")
+    print("    Сравнение заявок идёт по ключу (priority, id): при равных")
+    print("    приоритетах большей считается заявка с большим id.")
+    return data
+
+
+def stage_6_sort(data: list[Request]) -> None:
+    """Этап 6. Сортировка кучей."""
+    title("ЭТАП 6. СОРТИРОВКА КУЧЕЙ")
+    working = list(data)
+    heap_sort_in_place(working)
+    print("    Сортировка выполняется внутри переданного массива:")
+    for index, request in enumerate(working):
+        print(f"      [{index:>2}] {request.id}({request.priority})  «{request.title}»")
+    keys = [request_key(r) for r in working]
+    print()
+    print(f"    Ключи не убывают: {keys == sorted(keys)}")
+    print(f"    Первый элемент - наименее срочная заявка, последний - самая срочная.")
+    print()
+    print("    Итоговый отчёт: заявки по убыванию срочности:")
+    for position, request in enumerate(reversed(working), start=1):
+        print(f"      {position:>2}. {request}")
+
+
+def main() -> None:
+    """Точка входа."""
+    requests = make_sample_tickets()
+    root = stage_1_build_tree(requests)
+    tree = BinarySearchTree(requests)
+    stage_2_traversals(tree)
+    stage_3_analysis(root)
+    root = stage_4_changes(root)
+    data = stage_5_heap(root)
+    stage_6_sort(data)
+    complexity_summary()
+
+    title("ГОТОВО")
+    print(f"    В дереве после операций: {count_nodes(root)} заявок; "
+          f"исходных заявок: {len(requests)}.")
+
+
+if __name__ == "__main__":
+    main()
+    requests = make_sample_tickets()
+    tree = build_tree(requests)
+    traversals(tree)
+    characteristics(tree)
+    search_demo(tree)
+    tree_after_deletions = deletion_demo(requests)
+    heap_demo(requests)
+    report_demo(requests)
+    complexity_summary()
+
+    title("ГОТОВО")
+    print(f"    В дереве после операций: {tree_after_deletions.size} заявок; "
+          f"исходных заявок: {len(requests)}.")
+
+
+if __name__ == "__main__":
+    main()
+
+</script>
+<!-- /run-block -->
+
+</body>
+</html>

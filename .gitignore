@@ -1,0 +1,13 @@
+# Кэш Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Сборка страниц
+site-offline.zip
+
+# Системное
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,44 @@
+test_auto_resize_on_load_factor (test_registry.TestChainingHashTable.test_auto_resize_on_load_factor) ... ok
+test_collisions_are_resolved_by_chains (test_registry.TestChainingHashTable.test_collisions_are_resolved_by_chains) ... ok
+test_contains_and_len (test_registry.TestChainingHashTable.test_contains_and_len) ... ok
+test_duplicate_insert_updates_record (test_registry.TestChainingHashTable.test_duplicate_insert_updates_record) ... ok
+test_insert_and_search (test_registry.TestChainingHashTable.test_insert_and_search) ... ok
+test_interface (test_registry.TestChainingHashTable.test_interface) ... ok
+test_invalid_arguments (test_registry.TestChainingHashTable.test_invalid_arguments) ... ok
+test_remove (test_registry.TestChainingHashTable.test_remove) ... ok
+test_remove_from_middle_of_chain (test_registry.TestChainingHashTable.test_remove_from_middle_of_chain) ... ok
+test_resize_keeps_all_records (test_registry.TestChainingHashTable.test_resize_keeps_all_records) ... ok
+test_search_missing_key (test_registry.TestChainingHashTable.test_search_missing_key) ... ok
+test_statistics (test_registry.TestChainingHashTable.test_statistics) ... ok
+test_hash_key_is_deterministic (test_registry.TestHashFunctions.test_hash_key_is_deterministic) ... ok
+test_hash_key_range (test_registry.TestHashFunctions.test_hash_key_range) ... ok
+test_invalid_table_size (test_registry.TestHashFunctions.test_invalid_table_size) ... ok
+test_knuth_uses_high_bits (test_registry.TestHashFunctions.test_knuth_uses_high_bits) ... ok
+test_mix_spreads_keys_better_than_simple (test_registry.TestHashFunctions.test_mix_spreads_keys_better_than_simple) ... ok
+test_mixed_functions_differ_from_simple (test_registry.TestHashFunctions.test_mixed_functions_differ_from_simple) ... ok
+test_simple_hash_is_modulo (test_registry.TestHashFunctions.test_simple_hash_is_modulo) ... ok
+test_string_hashes (test_registry.TestHashFunctions.test_string_hashes) ... ok
+test_unknown_hash_function (test_registry.TestHashFunctions.test_unknown_hash_function) ... ok
+test_all_fields_filled (test_registry.TestModel.test_all_fields_filled) ... ok
+test_equipment_str (test_registry.TestModel.test_equipment_str) ... ok
+test_ids_are_not_sequential (test_registry.TestModel.test_ids_are_not_sequential) ... ok
+test_sample_size_and_uniqueness (test_registry.TestModel.test_sample_size_and_uniqueness) ... ok
+test_auto_resize_keeps_records (test_registry.TestOpenAddressingHashTable.test_auto_resize_keeps_records) ... ok
+test_duplicate_insert_updates_record (test_registry.TestOpenAddressingHashTable.test_duplicate_insert_updates_record) ... ok
+test_insert_and_search (test_registry.TestOpenAddressingHashTable.test_insert_and_search) ... ok
+test_interface (test_registry.TestOpenAddressingHashTable.test_interface) ... ok
+test_invalid_probe_strategy (test_registry.TestOpenAddressingHashTable.test_invalid_probe_strategy) ... ok
+test_invalid_table_size (test_registry.TestOpenAddressingHashTable.test_invalid_table_size) ... ok
+test_items_returns_all_records (test_registry.TestOpenAddressingHashTable.test_items_returns_all_records) ... ok
+test_remove_replaces_slot_with_tombstone (test_registry.TestOpenAddressingHashTable.test_remove_replaces_slot_with_tombstone) ... ok
+test_resize_keeps_records_and_drops_tombstones (test_registry.TestOpenAddressingHashTable.test_resize_keeps_records_and_drops_tombstones) ... ok
+test_search_missing_key (test_registry.TestOpenAddressingHashTable.test_search_missing_key) ... ok
+test_statistics (test_registry.TestOpenAddressingHashTable.test_statistics) ... ok
+test_tombstone_does_not_break_probe_chain (test_registry.TestOpenAddressingHashTable.test_tombstone_does_not_break_probe_chain) ... ok
+test_chaining_random_operations (test_registry.TestRandomOperations.test_chaining_random_operations) ... ok
+test_open_addressing_random_operations (test_registry.TestRandomOperations.test_open_addressing_random_operations) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.015s
+
+OK

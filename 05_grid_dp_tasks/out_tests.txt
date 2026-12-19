@@ -1,0 +1,43 @@
+test_all_methods_agree (test_grid_dp.TestTask2Counts.test_all_methods_agree)
+Динамика, обратная заливка, мемоизация, формула и перебор равны. ... ok
+test_degenerate_shapes (test_grid_dp.TestTask2Counts.test_degenerate_shapes)
+Поле 1 x 1, 1 x m и n x 1: путь ровно один. ... ok
+test_formula_matches_binomial (test_grid_dp.TestTask2Counts.test_formula_matches_binomial)
+Формула совпадает с биномиальным коэффициентом C(n+m-2, n-1). ... ok
+test_invalid_size (test_grid_dp.TestTask2Counts.test_invalid_size)
+Нулевые размеры поля отвергаются. ... ok
+test_known_values (test_grid_dp.TestTask2Counts.test_known_values)
+Отдельные значения, посчитанные вручную. ... ok
+test_modulo (test_grid_dp.TestTask2Counts.test_modulo)
+Ответ по модулю совпадает с точной формулой, взятым по модулю. ... ok
+test_modulo_reduces_large_numbers (test_grid_dp.TestTask2Counts.test_modulo_reduces_large_numbers)
+Для большого поля остаток по модулю меньше самого модуля. ... ok
+test_restore_path_is_valid (test_grid_dp.TestTask2Counts.test_restore_path_is_valid)
+Восстановленный путь идёт из (0,0) в (n-1,m-1) шагами вправо/вниз. ... ok
+test_restore_path_length_is_minimal (test_grid_dp.TestTask2Counts.test_restore_path_length_is_minimal)
+Любой путь содержит ровно n - 1 шагов вниз и m - 1 шагов вправо. ... ok
+test_table_structure (test_grid_dp.TestTask2Counts.test_table_structure)
+Таблица динамики заполнена по формуле dp[i][j] = dp[i-1][j] + dp[i][j-1]. ... ok
+test_empty_grid_rejected (test_grid_dp.TestTask3MinPath.test_empty_grid_rejected)
+Пустое поле и поле неправильной формы отвергаются. ... ok
+test_include_endpoints_matches_bruteforce (test_grid_dp.TestTask3MinPath.test_include_endpoints_matches_bruteforce)
+Перебор и динамика согласованы при обоих значениях опции. ... ok
+test_include_endpoints_option (test_grid_dp.TestTask3MinPath.test_include_endpoints_option)
+Опция include_endpoints меняет ответ ровно на вес крайних клеток. ... ok
+test_matches_full_enumeration (test_grid_dp.TestTask3MinPath.test_matches_full_enumeration)
+Динамика находит тот же минимум, что и перебор всех маршрутов. ... ok
+test_memo_equals_iterative (test_grid_dp.TestTask3MinPath.test_memo_equals_iterative)
+Рекурсия с мемоизацией совпадает с итеративной таблицей. ... ok
+test_restored_path_has_minimal_weight_among_routes (test_grid_dp.TestTask3MinPath.test_restored_path_has_minimal_weight_among_routes)
+Вес восстановленного маршрута минимален среди всех маршрутов. ... ok
+test_restored_path_steps_are_allowed (test_grid_dp.TestTask3MinPath.test_restored_path_steps_are_allowed)
+Каждый шаг маршрута — вправо, вниз или по диагонали вправо-вниз. ... ok
+test_restored_path_weight_equals_dp (test_grid_dp.TestTask3MinPath.test_restored_path_weight_equals_dp)
+Вес восстановленного маршрута равен значению динамики. ... ok
+test_table_structure (test_grid_dp.TestTask3MinPath.test_table_structure)
+Таблица заполнена по формуле cost[i][j] = value + min(сверху, слева, диаг.). ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.053s
+
+OK

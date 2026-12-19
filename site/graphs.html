@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Маршруты кампуса: графы и Флойд-Уоршелл</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">Итоговая работа</a>
+      <a class="nav-link" href="dispatcher.html">Диспетчер заявок</a>
+      <a class="nav-link" href="registry.html">Реестр оборудования</a>
+      <a class="nav-link" href="graphs.html">Маршруты кампуса</a>
+      <a class="nav-link" href="dynamic.html">Динамика</a>
+    </nav>
+
+    <header class="band band-dark band-rounded">
+      <div class="container">
+        <span class="tag tag-light">Задание 3. Графы</span>
+        <h1 style="margin: 24px 0 0; max-width: 16ch">
+          Маршруты учебного кампуса
+        </h1>
+        <p class="lead lead-light" style="margin: 24px 0 0">
+          Сеть из 7 объектов и 13 ориентированных маршрутов. Вес ребра это
+          время в минутах. Реализованы представления графа, обходы, степени,
+          Дейкстра, Беллман-Форд, Флойд-Уоршелл и минимальный остов.
+        </p>
+      </div>
+    </header>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Исходный граф</span>
+            <h2 style="margin-top: 16px">7 вершин и 13 рёбер</h2>
+          </div>
+          <p class="lead">
+            Рёбра добавляются строго в указанном порядке. Соседи каждой
+            вершины выводятся в алфавитном порядке, чтобы контрольные
+            результаты получались однозначными.
+          </p>
+        </div>
+
+        <div class="viz" id="graph-box"></div>
+
+        <div class="grid-4" style="margin-top: 32px">
+          <div class="stat">
+            <span class="num">7</span>
+            <span class="cap">вершин</span>
+          </div>
+          <div class="stat">
+            <span class="num">13</span>
+            <span class="cap">рёбер</span>
+          </div>
+          <div class="stat">
+            <span class="num">13</span>
+            <span class="cap">сумма степеней</span>
+          </div>
+          <div class="stat">
+            <span class="num">0</span>
+            <span class="cap">стоков</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 1</span>
+            <h2 style="margin-top: 16px">Свойства графа</h2>
+          </div>
+          <p class="lead">
+            Граф ориентированный и взвешенный, петель и кратных рёбер нет,
+            циклы есть, граф слабосвязный и не является сильносвязным. Рёбра
+            B к D и D к B считаются разными ориентированными рёбрами.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-plain">
+            <div class="mono">Свойство</div>
+            <div class="small" style="margin-top: 12px" id="props"></div>
+          </article>
+          <article class="card card-plain">
+            <div class="mono">Этап 2: проверка операций</div>
+            <div class="small" style="margin-top: 12px" id="ops"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-soft band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 3</span>
+            <h2 style="margin-top: 16px">Представления графа</h2>
+          </div>
+          <p class="lead">
+            Список рёбер, список смежности, матрица смежности и начальная
+            матрица весов. Отсутствующее ребро нельзя обозначать нулём: в
+            графе может быть настоящее ребро нулевого веса.
+          </p>
+        </div>
+        <div id="adjacency-table"></div>
+        <div id="matrix-table" style="margin-top: 32px"></div>
+        <div id="weight-table" style="margin-top: 32px"></div>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Этап 4</span>
+            <h2 style="margin-top: 16px">Степени вершин</h2>
+          </div>
+          <p class="lead">
+            Сумма исходящих степеней и сумма входящих степеней равны числу
+            рёбер. Источники это вершины без входящих рёбер, стоков в графе
+            нет.
+          </p>
+        </div>
+        <div id="degrees-table"></div>
+      </div>
+    </section>
+
+    <section class="band band-dark band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag tag-light">Этап 5</span>
+            <h2 style="margin-top: 16px">Маршруты, пути и циклы</h2>
+          </div>
+          <p class="lead lead-light">
+            Допустимость маршрута, его вес, простота пути и проверка на цикл.
+            В графе есть рёбра в обе стороны между B и D, поэтому цикл
+            B к C к D к B замыкается.
+          </p>
+        </div>
+
+        <div id="walks-table"></div>
+        <p class="small" id="walk-info" style="margin: 20px 0 0; color: #babec4"></p>
+      </div>
+    </section>
+
+    <section class="band band-rounded">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Алгоритмы</span>
+            <h2 style="margin-top: 16px">Кратчайшие пути</h2>
+          </div>
+          <p class="lead">
+            Дейкстра для одного источника, Беллман-Форд для отрицательных
+            весов, Флойд-Уоршелл для всех пар вершин. Путь показывается
+            подсвеченными рёбрами.
+          </p>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 24px">
+          <button class="btn btn-outline" type="button" data-algo="dijkstra">
+            Дейкстра из A
+          </button>
+          <button class="btn btn-outline" type="button" data-algo="floyd">
+            Флойд-Уоршелл
+          </button>
+          <button class="btn btn-outline" type="button" data-algo="mst">
+            Минимальный остов
+          </button>
+          <button class="btn btn-outline" type="button" id="algo-reset">
+            Сбросить
+          </button>
+        </div>
+
+        <div class="viz" id="algo-box"></div>
+        <p class="small" id="algo-info" style="margin: 16px 0 0"></p>
+        <div id="algo-table" style="margin-top: 24px"></div>
+      </div>
+    </section>
+
+    
+    <!-- run-block -->
+    <section class="band band-rounded" data-run-scope="03_campus_graphs">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Запуск</span>
+            <h2 style="margin-top: 16px">Программа целиком</h2>
+          </div>
+          <p class="lead">Граф кампуса со всеми алгоритмами из папки 03_campus_graphs. Кнопка выполняет настоящий Python из исходников
+            задания прямо в браузере: те же файлы, что лежат в папке.</p>
+        </div>
+        <div class="btn-row" style="margin-bottom: 16px">
+          <button class="btn" type="button" data-run="main.py" data-run-key="03_campus_graphs">
+            Запустить main.py
+          </button>
+        </div>
+        <p class="run-status" data-run-status data-run-key="03_campus_graphs">
+          Python загрузится при первом запуске.
+        </p>
+        <div class="run-term">
+          <pre data-run-out data-run-key="03_campus_graphs"></pre>
+        </div>
+        <div class="chip-row" style="margin-top: 16px">
+          <span class="chip">03_campus_graphs/model.py</span>
+          <span class="chip">03_campus_graphs/graph.py</span>
+          <span class="chip">03_campus_graphs/main.py</span>
+        </div>
+      </div>
+    </section>
+
+<script type="text/x-python" data-file="03_campus_graphs/model.py" data-name="model.py">
+"""Модель предметной области «маршруты кампуса».
+
+Модуль описывает элементы графа сети маршрутов:
+
+    Vertex   - объект учебного кампуса (вершина графа);
+    Edge     - маршрут между двумя объектами (ребро графа);
+    EdgeKind - тип маршрута: пешеходный или транспортный.
+
+Здесь же собраны фабрики демонстрационных графов:
+
+    make_campus_graph()   - основной неориентированный граф кампуса;
+    make_campus_dag()     - ациклический ориентированный вариант того же графа;
+    make_delta_graph()    - вспомогательный граф с дельта-весами: вес ребра равен
+                            изменению времени в минутах (отрицательный вес означает
+                            экономию времени). Нужен для демонстрации Беллмана-Форда,
+                            отрицательных весов и отрицательного цикла.
+
+Все веса - целые числа минут.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # импорт только для подсказок типов, без циклической зависимости
+    from graph import Graph, make_task_graph
+
+
+class EdgeKind(str, Enum):
+    """Тип маршрута между объектами кампуса.
+
+    WALK    - пеший маршрут (движение по тропам и дорожкам кампуса);
+    TRANSIT - транспортный маршрут (автобус, маршрутка, велосипедная станция).
+    """
+
+    WALK = "пешком"
+    TRANSIT = "транспорт"
+
+    def __str__(self) -> str:
+        """Человекочитаемое имя типа маршрута."""
+        return self.value
+
+
+# Короткие константы для читаемости кода и таблиц рёбер.
+WALK = EdgeKind.WALK
+TRANSIT = EdgeKind.TRANSIT
+
+
+@dataclass(slots=True, frozen=True)
+class Vertex:
+    """Объект кампуса - вершина графа.
+
+    Атрибуты:
+        id:   строковый идентификатор (например, "MAIN");
+        name: отображаемое название объекта (например, "Главный корпус").
+    """
+
+    id: str
+    name: str
+
+    def __str__(self) -> str:
+        return f"{self.id} «{self.name}»"
+
+
+@dataclass(slots=True, frozen=True)
+class Edge:
+    """Маршрут между двумя объектами кампуса - ребро графа.
+
+    Атрибуты:
+        u:      идентификатор вершины-источника;
+        v:      идентификатор вершины-приёмника;
+        weight: вес ребра, время в минутах;
+        kind:   тип маршрута (пешком или транспорт).
+    """
+
+    u: str
+    v: str
+    weight: int
+    kind: EdgeKind = EdgeKind.WALK
+
+    def __str__(self) -> str:
+        return f"{self.u} - {self.v} ({self.weight} мин, {self.kind})"
+
+
+# ---------------------------------------------------------------------------
+# Исходные данные из технического задания: 7 вершин, 13 рёбер.
+#
+# Рёбра добавляются строго в указанном порядке, вес - время в минутах.
+# ---------------------------------------------------------------------------
+
+TASK_VERTICES: tuple[Vertex, ...] = (
+    Vertex("A", "Административный корпус"),
+    Vertex("B", "Библиотека"),
+    Vertex("C", "Учебный корпус"),
+    Vertex("D", "Лаборатория"),
+    Vertex("E", "Общежитие"),
+    Vertex("F", "Спортивный комплекс"),
+    Vertex("G", "Автостоянка"),
+)
+
+TASK_EDGES: tuple[Edge, ...] = (
+    Edge("A", "B", 3),
+    Edge("A", "C", 8),
+    Edge("A", "E", 15),
+    Edge("B", "C", 2),
+    Edge("B", "D", 5),
+    Edge("C", "D", 1),
+    Edge("C", "E", 7),
+    Edge("D", "B", 4),
+    Edge("D", "E", 2),
+    Edge("D", "F", 6),
+    Edge("E", "F", 1),
+    Edge("F", "C", 3),
+    Edge("G", "F", 2),
+)
+
+
+def task_vertices() -> list[Vertex]:
+    """Вернуть вершины исходного графа из задания (7 штук)."""
+    return list(TASK_VERTICES)
+
+
+def task_edges() -> list[Edge]:
+    """Вернуть рёбра исходного графа из задания (13 штук)."""
+    return list(TASK_EDGES)
+
+
+def make_task_graph() -> "Graph":
+    """Собрать исходный ориентированный граф из технического задания.
+
+    7 вершин (A-G) и 13 ориентированных рёбер с весами в минутах.
+    Рёбра добавляются строго в указанном в задании порядке.
+    """
+    from graph import Graph  # noqa: PLC0415 - локальный импорт снимает цикл
+
+    return Graph(vertices=task_vertices(), edges=task_edges(), directed=True)
+
+
+# Демонстрационные данные основного графа кампуса: 10 вершин, 23 ребра.
+CAMPUS_VERTICES: tuple[Vertex, ...] = (
+    Vertex("MAIN", "Главный корпус"),
+    Vertex("LIB", "Библиотека"),
+    Vertex("AUD", "Аудиторийный корпус"),
+    Vertex("LAB", "Лаборатория"),
+    Vertex("TECH", "Технический корпус"),
+    Vertex("CANTEEN", "Столовая"),
+    Vertex("SPORT", "Спортивный зал"),
+    Vertex("DORM", "Общежитие"),
+    Vertex("PARK", "Парковка"),
+    Vertex("ACT", "Актовый зал"),
+)
+
+CAMPUS_EDGES: tuple[Edge, ...] = (
+    Edge("MAIN", "LIB", 5, WALK),
+    Edge("MAIN", "AUD", 3, WALK),
+    Edge("MAIN", "PARK", 7, WALK),
+    Edge("MAIN", "CANTEEN", 6, WALK),
+    Edge("MAIN", "CANTEEN", 3, TRANSIT),      # параллельное ребро: автобус быстрее
+    Edge("LIB", "AUD", 4, WALK),
+    Edge("LIB", "LAB", 8, WALK),
+    Edge("LIB", "CANTEEN", 7, TRANSIT),
+    Edge("LIB", "PARK", 10, TRANSIT),
+    Edge("AUD", "LAB", 6, WALK),
+    Edge("AUD", "ACT", 5, WALK),
+    Edge("AUD", "TECH", 4, WALK),
+    Edge("ACT", "MAIN", 4, WALK),
+    Edge("ACT", "TECH", 10, WALK),
+    Edge("ACT", "CANTEEN", 8, WALK),
+    Edge("LAB", "TECH", 3, TRANSIT),
+    Edge("TECH", "DORM", 6, TRANSIT),
+    Edge("TECH", "SPORT", 9, TRANSIT),
+    Edge("DORM", "PARK", 5, TRANSIT),
+    Edge("DORM", "CANTEEN", 12, WALK),
+    Edge("SPORT", "CANTEEN", 9, WALK),
+    Edge("SPORT", "PARK", 8, TRANSIT),
+    Edge("SPORT", "DORM", 11, WALK),
+)
+
+# Порядок объектов вдоль «маршрутного потока»: от въезда на кампус к общежитию.
+# По этому порядку рёбра однонаправленного варианта ориентируются от раннего
+# объекта к позднему, поэтому полученный ориентированный граф заведомо ацикличен.
+CAMPUS_ROUTE_ORDER: tuple[str, ...] = (
+    "PARK",
+    "MAIN",
+    "AUD",
+    "LIB",
+    "ACT",
+    "LAB",
+    "TECH",
+    "CANTEEN",
+    "SPORT",
+    "DORM",
+)
+
+
+def campus_vertices() -> list[Vertex]:
+    """Вернуть список объектов демонстрационного кампуса (10 штук)."""
+    return list(CAMPUS_VERTICES)
+
+
+def campus_edges() -> list[Edge]:
+    """Вернуть список маршрутов демонстрационного кампуса (23 ребра)."""
+    return list(CAMPUS_EDGES)
+
+
+def make_campus_graph(directed: bool = False) -> "Graph":
+    """Собрать демонстрационный граф кампуса.
+
+    Аргументы:
+        directed: если True, рёбра добавляются в одном направлении (u -> v);
+                  если False (по умолчанию), граф неориентированный.
+
+    Импорт Graph выполняется внутри функции: модуль graph импортирует модель,
+    поэтому прямой импорт на уровне модуля создал бы циклическую зависимость.
+    """
+    from graph import Graph  # noqa: PLC0415 - локальный импорт снимает цикл
+
+    return Graph(vertices=campus_vertices(), edges=campus_edges(), directed=directed)
+
+
+def make_campus_dag() -> "Graph":
+    """Собрать ациклический ориентированный вариант графа кампуса.
+
+    Каждое ребро направляется от более раннего объекта в CAMPUS_ROUTE_ORDER
+    к более позднему, поэтому циклов в графе нет и применима топологическая
+    сортировка алгоритмом Кана.
+    """
+    from graph import Graph  # noqa: PLC0415 - локальный импорт снимает цикл
+
+    order_index = {vid: i for i, vid in enumerate(CAMPUS_ROUTE_ORDER)}
+    graph = Graph(vertices=campus_vertices(), directed=True)
+    for edge in CAMPUS_EDGES:
+        u, v = edge.u, edge.v
+        if order_index[u] <= order_index[v]:
+            graph.add_edge(u, v, edge.weight, edge.kind)
+        else:
+            graph.add_edge(v, u, edge.weight, edge.kind)
+    return graph
+
+
+def make_delta_graph(with_negative_cycle: bool = False) -> "Graph":
+    """Собрать вспомогательный ориентированный граф с дельта-весами.
+
+    Вес ребра - изменение времени в минутах относительно пешеходного
+    маршрута: отрицательное значение означает экономию времени.
+
+    Аргументы:
+        with_negative_cycle: если True, в граф добавляется отрицательный цикл
+                             MAIN -> LIB -> MAIN (сумма весов -5 минут).
+    """
+    from graph import Graph  # noqa: PLC0415 - локальный импорт снимает цикл
+
+    vertices = [
+        Vertex("MAIN", "Главный корпус"),
+        Vertex("LIB", "Библиотека"),
+        Vertex("AUD", "Аудиторийный корпус"),
+        Vertex("CANTEEN", "Столовая"),
+        Vertex("PARK", "Парковка"),
+    ]
+    graph = Graph(vertices=vertices, directed=True)
+    if with_negative_cycle:
+        graph.add_edge("MAIN", "LIB", -10, TRANSIT)
+        graph.add_edge("LIB", "MAIN", 5, WALK)
+    else:
+        graph.add_edge("MAIN", "LIB", -4, TRANSIT)
+    graph.add_edge("LIB", "AUD", 3, WALK)
+    graph.add_edge("MAIN", "AUD", 6, WALK)
+    graph.add_edge("AUD", "LIB", 10, WALK)
+    graph.add_edge("MAIN", "CANTEEN", -2, TRANSIT)
+    graph.add_edge("CANTEEN", "PARK", 5, WALK)
+    graph.add_edge("LIB", "PARK", 8, WALK)
+    graph.add_edge("AUD", "PARK", 4, WALK)
+    graph.add_edge("CANTEEN", "LIB", 7, WALK)
+    return graph
+
+</script>
+<script type="text/x-python" data-file="03_campus_graphs/graph.py" data-name="graph.py">
+"""Граф маршрутов кампуса: представления и алгоритмы.
+
+Класс Graph хранит граф кампуса одновременно в двух представлениях:
+
+    * список смежности - dict[str, list[tuple[str, int]]];
+    * матрица смежности  - dict[str, dict[str, float]] (бесконечность = ребра нет).
+
+Каноническим источником данных является список рёбер: оба представления
+перестраиваются из него методами to_matrix() и to_adjacency_list(), поэтому
+они всегда согласованы друг с другом.
+
+Реализованные алгоритмы:
+    обход в ширину (BFS) и в глубину (DFS) - итеративно;
+    компоненты связности и проверка связности;
+    Дейкстра (heapq) с восстановлением пути;
+    Беллман-Форд с поиском отрицательных циклов;
+    Флойд-Уоршелл с матрицей предков, восстановлением пути,
+    эксцентриситетами и диаметром графа;
+    Краскал (на DSU) и Прим - минимальное остовное дерево;
+    Кана - топологическая сортировка;
+    кратчайшие пути в ациклическом ориентированном графе за O(V + E).
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from heapq import heappop, heappush
+from typing import Iterable, Sequence
+
+from model import Edge, EdgeKind, Vertex
+
+# Бесконечность - «расстояние недостижимо».
+INF: float = float("inf")
+
+
+class CycleError(RuntimeError):
+    """Ошибка: в графе обнаружен цикл (топологическая сортировка невозможна)."""
+
+
+class DSU:
+    """Система непересекающихся множеств (disjoint set union).
+
+    Реализованы сжатие путей (path compression) и объединение по рангу
+    (union by rank). Нужна алгоритму Краскала для проверки, что очередное
+    ребро не замыкает цикл в строящемся остове.
+    """
+
+    def __init__(self, elements: Iterable[str]) -> None:
+        self._parent: dict[str, str] = {x: x for x in elements}
+        self._rank: dict[str, int] = {x: 0 for x in elements}
+
+    def find(self, x: str) -> str:
+        """Найти представителя множества, содержащего x."""
+        parent = self._parent
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]  # сжатие пути: дедубликация дедуп
+            x = parent[x]
+        return x
+
+    def union(self, a: str, b: str) -> bool:
+        """Объединить множества a и b.
+
+        Возвращает True, если объединение выполнено, и False, если элементы
+        уже находились в одном множестве (ребро замыкает цикл).
+        """
+        root_a, root_b = self.find(a), self.find(b)
+        if root_a == root_b:
+            return False
+        if self._rank[root_a] < self._rank[root_b]:
+            root_a, root_b = root_b, root_a
+        self._parent[root_b] = root_a
+        if self._rank[root_a] == self._rank[root_b]:
+            self._rank[root_a] += 1
+        return True
+
+
+class DirectedWeightedGraph:
+    """Граф сети маршрутов учебного кампуса.
+
+    Имя класса и набор методов соответствуют техническому заданию:
+    add_vertex, add_edge, remove_edge, remove_vertex, has_edge, get_weight,
+    neighbors, in_degree, out_degree, vertex_count, edge_count.
+
+    Атрибуты:
+        directed: ориентированный ли граф;
+        vertices: упорядоченный словарь «идентификатор -> Vertex»;
+        edges: список всех рёбер (с учётом параллельных).
+    """
+
+    def __init__(
+        self,
+        vertices: Iterable[Vertex] | None = None,
+        edges: Iterable[Edge] | None = None,
+        directed: bool = False,
+    ) -> None:
+        self.directed = directed
+        self._vertices: dict[str, Vertex] = {}
+        self._edges: list[Edge] = []
+        self._adj: dict[str, list[tuple[str, int]]] = {}
+        self._matrix: dict[str, dict[str, float]] = {}
+        for vertex in vertices or ():
+            self.add_vertex(vertex)
+        for edge in edges or ():
+            self.add_edge(edge.u, edge.v, edge.weight, edge.kind)
+        self._rebuild()
+
+    # ------------------------------------------------------------------
+    # Служебные свойства
+    # ------------------------------------------------------------------
+
+    @property
+    def vertices(self) -> dict[str, Vertex]:
+        """Вершины графа в порядке добавления."""
+        return self._vertices
+
+    @property
+    def edges(self) -> list[Edge]:
+        """Список рёбер графа."""
+        return list(self._edges)
+
+    def vertex_ids(self) -> list[str]:
+        """Список идентификаторов вершин в порядке добавления."""
+        return list(self._vertices)
+
+    def vertex(self, vid: str) -> Vertex:
+        """Вернуть объект вершины по идентификатору."""
+        if vid not in self._vertices:
+            raise KeyError(f"Вершина {vid!r} отсутствует в графе")
+        return self._vertices[vid]
+
+    def name(self, vid: str) -> str:
+        """Краткое имя вершины (используется в отчётах и таблицах)."""
+        return self._vertices[vid].name if vid in self._vertices else vid
+
+    def __len__(self) -> int:
+        """Количество вершин."""
+        return len(self._vertices)
+
+    def __str__(self) -> str:
+        return (
+            f"Graph(V={len(self._vertices)}, E={len(self._edges)}, "
+            f"directed={self.directed})"
+        )
+
+    # ------------------------------------------------------------------
+    # Изменение графа
+    # ------------------------------------------------------------------
+
+    def add_vertex(self, vertex: Vertex) -> None:
+        """Добавить вершину в граф (повторное добавление игнорируется)."""
+        if vertex.id in self._vertices:
+            return
+        self._vertices[vertex.id] = vertex
+        self._adj[vertex.id] = []
+        self._matrix[vertex.id] = {}
+        self._rebuild()
+
+    def add_edge(
+        self,
+        u: str,
+        v: str,
+        weight: int,
+        kind: EdgeKind = EdgeKind.WALK,
+    ) -> Edge:
+        """Добавить ребро u - v веса weight.
+
+        Для неориентированного графа ребро хранится в обоих направлениях.
+        Если ребро между теми же вершинами такого же типа уже существует,
+        его вес обновляется (дубликаты не накапливаются).
+        """
+        if u not in self._vertices:
+            raise KeyError(f"Вершина {u!r} отсутствует в графе")
+        if v not in self._vertices:
+            raise KeyError(f"Вершина {v!r} отсутствует в графе")
+        if u == v:
+            raise ValueError("Петля (ребро из вершины в саму себя) не допускается")
+
+        edge = Edge(u=u, v=v, weight=weight, kind=kind)
+        for existing in self._edges:
+            same_pair = (
+                (existing.u == u and existing.v == v)
+                or (not self.directed and existing.u == v and existing.v == u)
+            )
+            if same_pair and existing.kind == kind:
+                # повторное ориентированное ребро запрещено
+                raise ValueError(f"Ребро {u} -> {v} уже существует")
+        self._edges.append(edge)
+        self._rebuild()
+        return edge
+
+    def remove_edge(self, source: str, target: str) -> bool:
+        """Удалить ребро source - target.
+
+        Возвращает True, если ребро было и удалено, иначе False.
+        В неориентированном графе ребро ищется в обоих направлениях.
+        """
+        for index, edge in enumerate(self._edges):
+            same = (edge.u == source and edge.v == target) or (
+                not self.directed and edge.u == target and edge.v == source
+            )
+            if same:
+                del self._edges[index]
+                self._rebuild()
+                return True
+        return False
+
+    def remove_vertex(self, vertex: str) -> bool:
+        """Удалить вершину вместе со всеми её рёбрами.
+
+        Возвращает True, если вершина была в графе, иначе False.
+        """
+        if vertex not in self._vertices:
+            return False
+        del self._vertices[vertex]
+        self._edges = [
+            edge for edge in self._edges if edge.u != vertex and edge.v != vertex
+        ]
+        self._rebuild()
+        return True
+
+    def get_weight(self, source: str, target: str) -> int | float | None:
+        """Вес ребра source - target; None, если такого ребра нет."""
+        for edge in self._edges:
+            if edge.u == source and edge.v == target:
+                return edge.weight
+            if not self.directed and edge.u == target and edge.v == source:
+                return edge.weight
+        return None
+
+    def out_degree(self, vertex: str) -> int:
+        """Исходящая степень вершины - число выходящих из неё рёбер."""
+        if vertex not in self._vertices:
+            raise KeyError(f"Вершина {vertex!r} отсутствует в графе")
+        if not self.directed:
+            return self.degree(vertex)
+        return sum(1 for edge in self._edges if edge.u == vertex)
+
+    def vertex_count(self) -> int:
+        """Количество вершин графа."""
+        return len(self._vertices)
+
+    def edge_count(self) -> int:
+        """Количество рёбер графа."""
+        return len(self._edges)
+
+    def to_edge_list(self) -> list[tuple[str, str, int]]:
+        """Список рёбер в виде кортежей (source, target, weight)."""
+        return [(edge.u, edge.v, edge.weight) for edge in self._edges]
+
+    def to_adjacency_matrix(self) -> dict[str, dict[str, int]]:
+        """Матрица смежности: 1 - ребро есть, 0 - ребра нет."""
+        ids = self.vertex_ids()
+        matrix = {u: {v: 0 for v in ids} for u in ids}
+        for edge in self._edges:
+            matrix[edge.u][edge.v] = 1
+            if not self.directed:
+                matrix[edge.v][edge.u] = 1
+        return matrix
+
+    def to_weight_matrix(self) -> dict[str, dict[str, float]]:
+        """Начальная матрица весов для поиска кратчайших путей.
+
+        D[i][i] = 0, D[i][j] = вес ребра, если ребро есть, иначе INF.
+        Отсутствующее ребро нельзя обозначать нулём: в графе может быть
+        настоящее ребро нулевого веса.
+        """
+        self._rebuild()
+        return {u: dict(row) for u, row in self._matrix.items()}
+
+    def _rebuild(self) -> None:
+        """Перестроить оба представления графа из канонического списка рёбер."""
+        ids = list(self._vertices)
+        self._adj = {vid: [] for vid in ids}
+        self._matrix = {vid: {other: INF for other in ids} for vid in ids}
+        for vid in ids:
+            self._matrix[vid][vid] = 0
+        for edge in self._edges:
+            self._adj[edge.u].append((edge.v, edge.weight))
+            if not self.directed:
+                self._adj[edge.v].append((edge.u, edge.weight))
+            if edge.weight < self._matrix[edge.u][edge.v]:
+                self._matrix[edge.u][edge.v] = edge.weight
+            if not self.directed and edge.weight < self._matrix[edge.v][edge.u]:
+                self._matrix[edge.v][edge.u] = edge.weight
+
+    # ------------------------------------------------------------------
+    # Представления графа
+    # ------------------------------------------------------------------
+
+    def to_matrix(self) -> dict[str, dict[str, float]]:
+        """Перестроить матрицу смежности из списка рёбер и вернуть её.
+
+        Значение INF означает отсутствие ребра; при параллельных рёбрах
+        записывается минимальный вес.
+        """
+        self._rebuild()
+        return self._matrix
+
+    def to_adjacency_list(self) -> dict[str, list[tuple[str, int]]]:
+        """Перестроить список смежности из списка рёбер и вернуть его."""
+        self._rebuild()
+        return self._adj
+
+    def adjacency_list(self) -> dict[str, list[tuple[str, int]]]:
+        """Копия текущего списка смежности."""
+        return {vid: list(neighbours) for vid, neighbours in self._adj.items()}
+
+    def matrix(self) -> dict[str, dict[str, float]]:
+        """Копия текущей матрицы смежности."""
+        return {row: dict(cols) for row, cols in self._matrix.items()}
+
+    def matrix_rows(self) -> list[list[float]]:
+        """Матрица смежности в виде двумерного массива (строки - источники)."""
+        ids = self.vertex_ids()
+        return [[self._matrix[u][v] for v in ids] for u in ids]
+
+    def format_adjacency_list(self) -> str:
+        """Человекочитаемая визуализация списка смежности."""
+        lines = ["Список смежности (сосед, вес в минутах):"]
+        for vid in self.vertex_ids():
+            neighbours = self._adj[vid]
+            if neighbours:
+                body = ", ".join(f"{other}({weight})" for other, weight in neighbours)
+            else:
+                body = "-"
+            lines.append(f"    {vid:<8} -> {body}   [степень {len(neighbours)}]")
+        return "\n".join(lines)
+
+    def format_matrix(self, width: int = 7) -> str:
+        """Человекочитаемая визуализация матрицы смежности."""
+        ids = self.vertex_ids()
+        header = "        " + " ".join(f"{vid:>{width}}" for vid in ids)
+        lines = ["Матрица смежности (вес ребра в минутах, «inf» - ребра нет):", header]
+        for u in ids:
+            cells = []
+            for v in ids:
+                value = self._matrix[u][v]
+                text = "inf" if value == INF else f"{int(value)}"
+                cells.append(f"{text:>{width}}")
+            lines.append(f"    {u:<6}" + " ".join(cells))
+        return "\n".join(lines)
+
+    # ------------------------------------------------------------------
+    # Простые запросы к графу
+    # ------------------------------------------------------------------
+
+    def has_edge(self, u: str, v: str) -> bool:
+        """Есть ли ребро между вершинами u и v."""
+        if u not in self._vertices or v not in self._vertices:
+            return False
+        return self._matrix[u][v] != INF
+
+    def edge_weight(self, u: str, v: str) -> int | None:
+        """Минимальный вес ребра между u и v (None, если ребра нет)."""
+        if u not in self._vertices or v not in self._vertices:
+            return None
+        value = self._matrix[u][v]
+        return None if value == INF else int(value)
+
+    def neighbors(self, vid: str) -> list[str]:
+        """Список соседей вершины (без повторов, в порядке добавления рёбер)."""
+        if vid not in self._vertices:
+            raise KeyError(f"Вершина {vid!r} отсутствует в графе")
+        result: list[str] = []
+        for other, _ in self._adj[vid]:
+            if other not in result:
+                result.append(other)
+        return result
+
+    def degree(self, vid: str) -> int:
+        """Степень вершины.
+
+        Для неориентированного графа учитываются все инцидентные рёбра
+        (параллельные рёбра считаются отдельно), для ориентированного -
+        исходящая степень.
+        """
+        if vid not in self._vertices:
+            raise KeyError(f"Вершина {vid!r} отсутствует в графе")
+        return len(self._adj[vid])
+
+    def in_degree(self, vid: str) -> int:
+        """Входящая степень вершины (для неориентированного равна degree)."""
+        if vid not in self._vertices:
+            raise KeyError(f"Вершина {vid!r} отсутствует в графе")
+        if not self.directed:
+            return len(self._adj[vid])
+        return sum(
+            1 for other, neighbours in self._adj.items() for v, _ in neighbours if v == vid
+        )
+
+    # ------------------------------------------------------------------
+    # Обходы
+    # ------------------------------------------------------------------
+
+    def bfs(self, start: str) -> list[str]:
+        """Обход в ширину из вершины start (итеративно, через очередь).
+
+        Возвращает вершины в порядке посещения.
+        """
+        if start not in self._vertices:
+            raise KeyError(f"Вершина {start!r} отсутствует в графе")
+        visited: set[str] = {start}
+        order: list[str] = []
+        queue: deque[str] = deque([start])
+        while queue:
+            current = queue.popleft()
+            order.append(current)
+            for other, _ in self._adj[current]:
+                if other not in visited:
+                    visited.add(other)
+                    queue.append(other)
+        return order
+
+    def dfs(self, start: str) -> list[str]:
+        """Обход в глубину из вершины start (итеративно, через стек).
+
+        Соседи кладутся в стек в обратном порядке, поэтому порядок посещения
+        совпадает с рекурсивным обходом в глубину.
+        """
+        if start not in self._vertices:
+            raise KeyError(f"Вершина {start!r} отсутствует в графе")
+        visited: set[str] = set()
+        order: list[str] = []
+        stack: list[str] = [start]
+        while stack:
+            current = stack.pop()
+            if current in visited:
+                continue
+            visited.add(current)
+            order.append(current)
+            for other, _ in reversed(self._adj[current]):
+                if other not in visited:
+                    stack.append(other)
+        return order
+
+    # ------------------------------------------------------------------
+    # Связность
+    # ------------------------------------------------------------------
+
+    def connected_components(self) -> list[list[str]]:
+        """Компоненты связности (для неориентированного графа)."""
+        seen: set[str] = set()
+        components: list[list[str]] = []
+        for vid in self.vertex_ids():
+            if vid in seen:
+                continue
+            component: list[str] = []
+            queue: deque[str] = deque([vid])
+            seen.add(vid)
+            while queue:
+                current = queue.popleft()
+                component.append(current)
+                for other, _ in self._adj[current]:
+                    if other not in seen:
+                        seen.add(other)
+                        queue.append(other)
+            components.append(component)
+        return components
+
+    def is_connected(self) -> bool:
+        """Связен ли граф.
+
+        Для ориентированного графа проверяется слабая связность (существует
+        один компонент по неориентированному представлению).
+        """
+        components = self.connected_components()
+        return len(components) == 1 and len(components[0]) == len(self._vertices)
+
+    # ------------------------------------------------------------------
+    # Кратчайшие пути
+    # ------------------------------------------------------------------
+
+    def dijkstra(
+        self, source: str
+    ) -> tuple[dict[str, float], dict[str, str | None]]:
+        """Алгоритм Дейкстры из вершины source.
+
+        Работает только с неотрицательными весами. Возвращает пару:
+            расстояния (INF для недостижимых вершин);
+            предки (вершина, из которой получен минимальный путь).
+        """
+        if source not in self._vertices:
+            raise KeyError(f"Вершина {source!r} отсутствует в графе")
+        dist: dict[str, float] = {vid: INF for vid in self._vertices}
+        parent: dict[str, str | None] = {vid: None for vid in self._vertices}
+        dist[source] = 0
+        heap: list[tuple[float, str]] = [(0, source)]
+        while heap:
+            current_dist, current = heappop(heap)
+            if current_dist > dist[current]:
+                continue  # устаревшая запись в куче
+            for other, weight in self._adj[current]:
+                new_dist = current_dist + weight
+                if new_dist < dist[other]:
+                    dist[other] = new_dist
+                    parent[other] = current
+                    heappush(heap, (new_dist, other))
+        return dist, parent
+
+    def dijkstra_path(self, source: str, target: str) -> list[str]:
+        """Восстановить кратчайший путь из source в target по предкам Дейкстры."""
+        _, parent = self.dijkstra(source)
+        return self.restore_path(parent, source, target)
+
+    def bellman_ford(
+        self, source: str
+    ) -> tuple[dict[str, float], dict[str, str | None], list[str]]:
+        """Алгоритм Беллмана-Форда из вершины source.
+
+        Поддерживает отрицательные веса. Возвращает тройку:
+            расстояния;
+            предки;
+            список вершин, затронутых отрицательным циклом (пустой список,
+            если отрицательных циклов, достижимых из source, нет).
+        """
+        if source not in self._vertices:
+            raise KeyError(f"Вершина {source!r} отсутствует в графе")
+        dist: dict[str, float] = {vid: INF for vid in self._vertices}
+        parent: dict[str, str | None] = {vid: None for vid in self._vertices}
+        dist[source] = 0
+        directed_edges = self._directed_edges()
+        for _ in range(len(self._vertices) - 1):
+            changed = False
+            for u, v, weight in directed_edges:
+                if dist[u] != INF and dist[u] + weight < dist[v]:
+                    dist[v] = dist[u] + weight
+                    parent[v] = u
+                    changed = True
+            if not changed:
+                break  # релаксации завершились досрочно
+        # Дополнительный проход: если ребро всё ещё релаксируется, цикл отрицательный.
+        affected: list[str] = []
+        for u, v, weight in directed_edges:
+            if dist[u] != INF and dist[u] + weight < dist[v]:
+                if v not in affected:
+                    affected.append(v)
+        # Вершины самого цикла: поднимаемся по цепочке предков от усечённой вершины.
+        cycle_vertices: list[str] = []
+        for vid in affected:
+            current = vid
+            guard = 0
+            while current is not None and guard <= len(self._vertices):
+                if current not in cycle_vertices:
+                    cycle_vertices.append(current)
+                current = parent[current]
+                guard += 1
+        # Вершины, достижимые из цикла: их расстояния тоже недостоверны.
+        queue: deque[str] = deque(cycle_vertices)
+        seen = set(cycle_vertices)
+        while queue:
+            current = queue.popleft()
+            for other, _ in self._adj[current]:
+                if other not in seen:
+                    seen.add(other)
+                    cycle_vertices.append(other)
+                    queue.append(other)
+        return dist, parent, cycle_vertices
+
+    def bellman_ford_path(self, source: str, target: str) -> list[str]:
+        """Восстановить кратчайший путь по предкам Беллмана-Форда."""
+        _, parent, _ = self.bellman_ford(source)
+        return self.restore_path(parent, source, target)
+
+    def floyd_warshall(
+        self,
+    ) -> tuple[dict[str, dict[str, float]], dict[str, dict[str, str | None]]]:
+        """Алгоритм Флойда-Уоршелла: кратчайшие расстояния между всеми парами.
+
+        Возвращает пару:
+            dist - матрица расстояний;
+            pred - матрица предков: pred[u][v] - вершина, стоящая непосредственно
+                   перед v на кратчайшем пути из u в v (для u == v: pred[u][u] = u).
+        """
+        ids = self.vertex_ids()
+        dist: dict[str, dict[str, float]] = {u: {} for u in ids}
+        pred: dict[str, dict[str, str | None]] = {u: {} for u in ids}
+        for u in ids:
+            for v in ids:
+                dist[u][v] = INF
+                pred[u][v] = None
+            dist[u][u] = 0
+            pred[u][u] = u
+        for edge in self._edges:
+            if edge.weight < dist[edge.u][edge.v]:
+                dist[edge.u][edge.v] = edge.weight
+                pred[edge.u][edge.v] = edge.u
+            if not self.directed:
+                if edge.weight < dist[edge.v][edge.u]:
+                    dist[edge.v][edge.u] = edge.weight
+                    pred[edge.v][edge.u] = edge.v
+        # Главный цикл: разрешаем использовать вершину k как промежуточную.
+        for k in ids:
+            for i in ids:
+                dist_ik = dist[i][k]
+                if dist_ik == INF:
+                    continue
+                for j in ids:
+                    dist_kj = dist[k][j]
+                    if dist_kj == INF:
+                        continue
+                    candidate = dist_ik + dist_kj
+                    if candidate < dist[i][j]:
+                        dist[i][j] = candidate
+                        pred[i][j] = pred[k][j]
+        return dist, pred
+
+    def floyd_warshall_path(self, source: str, target: str) -> list[str]:
+        """Восстановить кратчайший путь по матрице предков Флойда-Уоршелла."""
+        if source not in self._vertices or target not in self._vertices:
+            raise KeyError("Неизвестная вершина")
+        if source == target:
+            return [source]
+        _, pred = self.floyd_warshall()
+        return self.restore_path(pred[source], source, target)
+
+    def all_pairs_paths(self) -> dict[str, dict[str, list[str]]]:
+        """Все кратчайшие пути между всеми парами вершин (по матрице предков)."""
+        _, pred = self.floyd_warshall()
+        result: dict[str, dict[str, list[str]]] = {}
+        for source in self.vertex_ids():
+            row: dict[str, list[str]] = {}
+            for target in self.vertex_ids():
+                row[target] = self.restore_path(pred[source], source, target)
+            result[source] = row
+        return result
+
+    def restore_path(
+        self, parent: dict[str, str | None], source: str, target: str
+    ) -> list[str]:
+        """Восстановить путь по словарю предков.
+
+        Путь строится «с конца»: от целевой вершины по цепочке предков к
+        исходной, затем разворачивается. Если пути нет, возвращается [].
+        """
+        if target not in parent:
+            return []
+        if parent[target] is None and target != source:
+            return []
+        path: list[str] = [target]
+        current = target
+        guard = 0
+        while current != source:
+            previous = parent.get(current)
+            if previous is None:
+                return []
+            current = previous
+            path.append(current)
+            guard += 1
+            if guard > len(self._vertices):  # защита от зацикливания
+                return []
+        path.reverse()
+        return path
+
+    def path_weight(self, path: Sequence[str]) -> int | float:
+        """Вес пути (сумма весов рёбер вдоль последовательности вершин)."""
+        total: int | float = 0
+        for u, v in zip(path, path[1:]):
+            weight = self.edge_weight(u, v)
+            if weight is None:
+                raise ValueError(f"Ребра {u} - {v} нет в графе")
+            total += weight
+        return total
+
+    def eccentricity(self) -> dict[str, float]:
+        """Эксцентриситет каждой вершины: максимальное расстояние до других.
+
+        Расстояния берутся из алгоритма Флойда-Уоршелла; недостижимые вершины
+        не учитываются.
+        """
+        dist, _ = self.floyd_warshall()
+        result: dict[str, float] = {}
+        for u in self.vertex_ids():
+            reachable = [value for value in dist[u].values() if value != INF]
+            result[u] = max(reachable) if reachable else 0
+        return result
+
+    def diameter(self) -> float:
+        """Диаметр графа: максимальный эксцентриситет среди всех вершин."""
+        ecc = self.eccentricity()
+        return max(ecc.values()) if ecc else 0
+
+    def shortest_paths_dag(
+        self, source: str
+    ) -> tuple[dict[str, float], dict[str, str | None]]:
+        """Кратчайшие пути в ациклическом ориентированном графе за O(V + E).
+
+        Расстояния вычисляются одним проходом по топологическому порядку.
+        """
+        if not self.directed:
+            raise ValueError("Метод применим только к ориентированному графу")
+        order = self.topological_sort()
+        dist: dict[str, float] = {vid: INF for vid in self._vertices}
+        parent: dict[str, str | None] = {vid: None for vid in self._vertices}
+        dist[source] = 0
+        for current in order:
+            if dist[current] == INF:
+                continue
+            for other, weight in self._adj[current]:
+                if dist[current] + weight < dist[other]:
+                    dist[other] = dist[current] + weight
+                    parent[other] = current
+        return dist, parent
+
+    # ------------------------------------------------------------------
+    # Минимальное остовное дерево
+    # ------------------------------------------------------------------
+
+    def kruskal_mst(self) -> tuple[int, list[Edge]]:
+        """Алгоритм Краскала: минимальное остовное дерево.
+
+        Возвращает пару: суммарный вес остова и список его рёбер.
+        """
+        if self.directed:
+            raise ValueError("Остовное дерево определено для неориентированных графов")
+        dsu = DSU(self._vertices)
+        total = 0
+        chosen: list[Edge] = []
+        for edge in sorted(self._edges, key=lambda item: item.weight):
+            if dsu.union(edge.u, edge.v):
+                total += edge.weight
+                chosen.append(edge)
+        if len(chosen) != len(self._vertices) - 1:
+            raise ValueError("Граф несвязен: остовное дерево не существует")
+        return total, chosen
+
+    def prim_mst(self, start: str | None = None) -> tuple[int, list[Edge]]:
+        """Алгоритм Прима: минимальное остовное дерево.
+
+        Возвращает пару: суммарный вес остова и список его рёбер.
+        """
+        if self.directed:
+            raise ValueError("Остовное дерево определено для неориентированных графов")
+        if start is None:
+            start = self.vertex_ids()[0]
+        if start not in self._vertices:
+            raise KeyError(f"Вершина {start!r} отсутствует в графе")
+        in_tree: set[str] = {start}
+        total = 0
+        chosen: list[Edge] = []
+        while len(in_tree) < len(self._vertices):
+            best: tuple[str, str, int] | None = None
+            for u in in_tree:
+                for v, weight in self._adj[u]:
+                    if v not in in_tree and (best is None or weight < best[2]):
+                        best = (u, v, weight)
+            if best is None:
+                raise ValueError("Граф несвязен: остовное дерево не существует")
+            u, v, weight = best
+            in_tree.add(v)
+            total += weight
+            chosen.append(self._find_edge(u, v, weight))
+        return total, chosen
+
+    def _find_edge(self, u: str, v: str, weight: int) -> Edge:
+        """Найти ребро между u и v заданного веса (для отчётов об остовных деревьях)."""
+        for edge in self._edges:
+            same = (edge.u == u and edge.v == v) or (
+                edge.u == v and edge.v == u and not self.directed
+            )
+            if same and edge.weight == weight:
+                return edge
+        raise KeyError(f"Ребро {u} - {v} веса {weight} не найдено")
+
+    # ------------------------------------------------------------------
+    # Топологическая сортировка
+    # ------------------------------------------------------------------
+
+    def topological_sort(self) -> list[str]:
+        """Топологическая сортировка алгоритмом Кана.
+
+        Работает только для ориентированных графов. Если в графе есть цикл,
+        выбрасывается исключение CycleError.
+        """
+        if not self.directed:
+            raise ValueError("Топологическая сортировка применима только к ориентированным графам")
+        in_degree: dict[str, int] = {vid: 0 for vid in self._vertices}
+        for u in self._vertices:
+            for v, _ in self._adj[u]:
+                in_degree[v] += 1
+        queue: deque[str] = deque(
+            vid for vid in self.vertex_ids() if in_degree[vid] == 0
+        )
+        order: list[str] = []
+        while queue:
+            current = queue.popleft()
+            order.append(current)
+            for other, _ in self._adj[current]:
+                in_degree[other] -= 1
+                if in_degree[other] == 0:
+                    queue.append(other)
+        if len(order) != len(self._vertices):
+            raise CycleError(
+                "В графе есть цикл: топологическая сортировка невозможна "
+                f"(разобрано {len(order)} из {len(self._vertices)} вершин)"
+            )
+        return order
+
+    # ------------------------------------------------------------------
+    # Вспомогательное
+    # ------------------------------------------------------------------
+
+    def _directed_edges(self) -> list[tuple[str, str, int]]:
+        """Список рёбер в направленном виде (для неориентированных - обе стороны)."""
+        result: list[tuple[str, str, int]] = []
+        for edge in self._edges:
+            result.append((edge.u, edge.v, edge.weight))
+            if not self.directed:
+                result.append((edge.v, edge.u, edge.weight))
+        return result
+
+
+# ----------------------------------------------------------------------
+# Представления графа как свободные функции (по техническому заданию)
+# ----------------------------------------------------------------------
+
+
+def to_edge_list(graph: DirectedWeightedGraph) -> list[tuple[str, str, int]]:
+    """Список рёбер графа: список кортежей (source, target, weight)."""
+    return graph.to_edge_list()
+
+
+def to_adjacency_list(
+    graph: DirectedWeightedGraph,
+) -> dict[str, list[tuple[str, int]]]:
+    """Список смежности графа: для каждой вершины - список (сосед, вес).
+
+    Соседи выводятся в алфавитном порядке - так контрольные результаты
+    получаются однозначными.
+    """
+    adjacency: dict[str, list[tuple[str, int]]] = {
+        vid: [] for vid in graph.vertex_ids()
+    }
+    for edge in graph.edges:
+        adjacency[edge.u].append((edge.v, edge.weight))
+        if not graph.directed:
+            adjacency[edge.v].append((edge.u, edge.weight))
+    for neighbours in adjacency.values():
+        neighbours.sort(key=lambda item: item[0])
+    return adjacency
+
+
+def to_adjacency_matrix(graph: DirectedWeightedGraph) -> dict[str, dict[str, int]]:
+    """Матрица смежности: 1 - ребро есть, 0 - ребра нет."""
+    return graph.to_adjacency_matrix()
+
+
+def to_weight_matrix(graph: DirectedWeightedGraph) -> dict[str, dict[str, float]]:
+    """Начальная матрица весов D[i][j] для поиска кратчайших путей."""
+    return graph.to_weight_matrix()
+
+
+# ----------------------------------------------------------------------
+# Маршруты, пути и циклы (по техническому заданию)
+# ----------------------------------------------------------------------
+
+
+def is_valid_walk(graph: DirectedWeightedGraph, vertices: Sequence[str]) -> bool:
+    """Допустим ли маршрут: каждая соседняя пара соединена ребром.
+
+    Маршрут допустим, если все указанные вершины есть в графе и между
+    каждой парой соседних вершин есть ребро в нужном направлении.
+    """
+    if len(vertices) < 2:
+        return False
+    for vertex in vertices:
+        if vertex not in graph.vertices:
+            return False
+    for source, target in zip(vertices, vertices[1:]):
+        if graph.get_weight(source, target) is None:
+            return False
+    return True
+
+
+def walk_weight(
+    graph: DirectedWeightedGraph, vertices: Sequence[str]
+) -> int | float | None:
+    """Вес маршрута - сумма весов его рёбер.
+
+    None, если маршрут недопустим (нет хотя бы одного ребра).
+    """
+    if not is_valid_walk(graph, vertices):
+        return None
+    total: int | float = 0
+    for source, target in zip(vertices, vertices[1:]):
+        weight = graph.get_weight(source, target)
+        assert weight is not None
+        total += weight
+    return total
+
+
+def is_simple_path(vertices: Sequence[str]) -> bool:
+    """Прост ли путь: ни одна вершина не встречается дважды."""
+    return len(set(vertices)) == len(vertices)
+
+
+def is_cycle(graph: DirectedWeightedGraph, vertices: Sequence[str]) -> bool:
+    """Является ли последовательность циклом.
+
+    Цикл - замкнутый маршрут, в котором вершины не повторяются,
+    кроме совпадения первой и последней вершин.
+    """
+    if len(vertices) < 3:
+        return False
+    if vertices[0] != vertices[-1]:
+        return False
+    if not is_simple_path(vertices[:-1]):
+        return False
+    return is_valid_walk(graph, vertices)
+
+
+# ----------------------------------------------------------------------
+# Свойства графа (этап 1 технического задания)
+# ----------------------------------------------------------------------
+
+
+def _undirected_components(graph: DirectedWeightedGraph) -> list[list[str]]:
+    """Компоненты связности, если не учитывать направление рёбер."""
+    neighbours: dict[str, set[str]] = {vid: set() for vid in graph.vertex_ids()}
+    for edge in graph.edges:
+        neighbours[edge.u].add(edge.v)
+        neighbours[edge.v].add(edge.u)
+
+    seen: set[str] = set()
+    components: list[list[str]] = []
+    for vid in graph.vertex_ids():
+        if vid in seen:
+            continue
+        component: list[str] = []
+        queue: deque[str] = deque([vid])
+        seen.add(vid)
+        while queue:
+            current = queue.popleft()
+            component.append(current)
+            for other in neighbours[current]:
+                if other not in seen:
+                    seen.add(other)
+                    queue.append(other)
+        components.append(component)
+    return components
+
+
+def has_loops(graph: DirectedWeightedGraph) -> bool:
+    """Есть ли петли - рёбра из вершины в саму себя."""
+    return any(edge.u == edge.v for edge in graph.edges)
+
+
+def has_multiple_edges(graph: DirectedWeightedGraph) -> bool:
+    """Есть ли кратные рёбра - два ребра одной пары вершин в одном направлении.
+
+    В ориентированном графе рёбра B -> D и D -> B кратными не считаются:
+    это два разных ориентированных ребра.
+    """
+    seen: set[tuple[str, str]] = set()
+    for edge in graph.edges:
+        pair = (edge.u, edge.v)
+        if not graph.directed:
+            pair = (min(edge.u, edge.v), max(edge.u, edge.v))
+        if pair in seen:
+            return True
+        seen.add(pair)
+    return False
+
+
+def has_cycle(graph: DirectedWeightedGraph) -> bool:
+    """Есть ли в графе цикл.
+
+    Для ориентированного графа - обход в глубину с тремя цветами:
+    вершина, из которой мы вернулись в серую (всё ещё в стеке обхода),
+    замыкает цикл. Для неориентированного - если в компоненте связности
+    рёбер не меньше, чем вершин, цикл есть.
+    """
+    if not graph.directed:
+        for component in _undirected_components(graph):
+            count = sum(
+                1
+                for edge in graph.edges
+                if edge.u in component and edge.v in component
+            )
+            if count >= len(component):
+                return True
+        return False
+
+    WHITE, GREY, BLACK = 0, 1, 2
+    color: dict[str, int] = {vid: WHITE for vid in graph.vertex_ids()}
+
+    def dfs(vid: str) -> bool:
+        color[vid] = GREY
+        for other in graph.neighbors(vid):
+            if color[other] == GREY:
+                return True
+            if color[other] == WHITE and dfs(other):
+                return True
+        color[vid] = BLACK
+        return False
+
+    for vid in graph.vertex_ids():
+        if color[vid] == WHITE and dfs(vid):
+            return True
+    return False
+
+
+def is_weakly_connected(graph: DirectedWeightedGraph) -> bool:
+    """Слабосвязен ли граф: все вершины в одной компоненте.
+
+    Связность понимается без направления рёбер.
+    """
+    return len(_undirected_components(graph)) <= 1
+
+
+def is_strongly_connected(graph: DirectedWeightedGraph) -> bool:
+    """Сильносвязен ли граф: из каждой вершины достижима любая другая.
+
+    Проверяем обходом в глубину из каждой вершины по направленным рёбрам.
+    """
+    if not graph.directed:
+        return is_weakly_connected(graph)
+    if not graph.vertex_ids():
+        return True
+
+    for start in graph.vertex_ids():
+        seen = {start}
+        stack = [start]
+        while stack:
+            current = stack.pop()
+            for other in graph.neighbors(current):
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
+        if len(seen) != graph.vertex_count():
+            return False
+    return True
+
+
+#: Короткое имя класса - для кода, написанного до переименования.
+Graph = DirectedWeightedGraph
+
+</script>
+<script type="text/x-python" data-file="03_campus_graphs/main.py" data-name="main.py">
+"""Демонстрационная программа задания «Маршруты кампуса».
+
+Запуск:  python main.py
+
+Сценарий:
+    0. этапы технического задания на исходном графе (7 вершин, 13 рёбер):
+       свойства графа, операции класса, представления, степени, маршруты;
+    1. модель графа кампуса: вершины, рёбра, типы маршрутов;
+    2. список смежности и матрица смежности (два представления);
+    3. обходы в ширину (BFS) и в глубину (DFS);
+    4. связность и компоненты связности;
+    5. алгоритм Дейкстры из выбранной вершины;
+    6. алгоритм Беллмана-Форда: отрицательные веса и отрицательный цикл;
+    7. алгоритм Флойда-Уоршелла: матрица расстояний, все пары путей,
+       восстановление пути по матрице предков, диаметр и эксцентриситеты;
+    8. минимальное остовное дерево: Краскал и Прим;
+    9. топологическая сортировка ациклического ориентированного подграфа;
+   10. сводка по сложности алгоритмов.
+"""
+
+from __future__ import annotations
+
+import sys
+
+from graph import (
+    DSU,
+    Graph,
+    has_cycle,
+    has_loops,
+    has_multiple_edges,
+    is_cycle,
+    is_simple_path,
+    is_strongly_connected,
+    is_valid_walk,
+    is_weakly_connected,
+    to_adjacency_list,
+    to_adjacency_matrix,
+    to_edge_list,
+    to_weight_matrix,
+    walk_weight,
+)
+from model import (
+    CAMPUS_ROUTE_ORDER,
+    EdgeKind,
+    make_campus_dag,
+    make_campus_graph,
+    make_delta_graph,
+    make_task_graph,
+)
+
+if hasattr(sys.stdout, "reconfigure"):  # единая кодировка вывода на Windows
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def title(text: str) -> None:
+    """Печать заголовка раздела."""
+    print()
+    print("=" * 78)
+    print(text)
+    print("=" * 78)
+
+
+def sub(text: str) -> None:
+    """Печать подзаголовка."""
+    print()
+    print(f"-- {text} " + "-" * max(0, 74 - len(text)))
+
+
+def format_value(value: float) -> str:
+    """Привести расстояние к читаемому виду."""
+    if value == float("inf"):
+        return "inf"
+    return str(int(value))
+
+
+# ----------------------------------------------------------------------
+# Разделы демонстрации
+# ----------------------------------------------------------------------
+
+
+def show_model(graph: Graph) -> None:
+    """Шаг 1. Модель графа: вершины, рёбра, типы маршрутов."""
+    title("1. МОДЕЛЬ ГРАФА КАМПУСА")
+    print(f"    Вершин: {len(graph.vertices)}, рёбер: {len(graph.edges)}, "
+          f"ориентированный: {graph.directed}")
+    print()
+    print("    Вершины (объекты кампуса):")
+    for index, vertex in enumerate(graph.vertices.values(), start=1):
+        print(f"      {index:>2}. {vertex.id:<8} {vertex.name:<24} "
+              f"степень {graph.degree(vertex.id)}")
+    print()
+    print("    Рёбра (маршруты):")
+    print(f"      {'№':>3} {'от':<8} {'до':<8} {'вес, мин':>9}  тип")
+    for index, edge in enumerate(graph.edges, start=1):
+        print(f"      {index:>3} {edge.u:<8} {edge.v:<8} {edge.weight:>9}  {edge.kind}")
+    walk = sum(1 for edge in graph.edges if edge.kind is EdgeKind.WALK)
+    transit = len(graph.edges) - walk
+    print()
+    print(f"    Пешеходных маршрутов: {walk}, транспортных: {transit}")
+    print(f"    Диапазон весов: {min(e.weight for e in graph.edges)}"
+          f"-{max(e.weight for e in graph.edges)} мин")
+
+
+def show_representations(graph: Graph) -> None:
+    """Шаг 2. Список смежности и матрица смежности."""
+    title("2. ДВА ПРЕДСТАВЛЕНИЯ ГРАФА")
+    sub("2.1. Список смежности (dict[str, list[tuple[str, int]]])")
+    print(graph.format_adjacency_list())
+    sub("2.2. Матрица смежности (dict[str, dict[str, float]])")
+    print(graph.format_matrix())
+    sub("2.3. Перестроение представлений и проверка согласованности")
+    matrix = graph.to_matrix()
+    adj = graph.to_adjacency_list()
+    consistent = True
+    for u in graph.vertex_ids():
+        for v in graph.vertex_ids():
+            if u == v:
+                continue  # на диагонали матрицы 0 (путь от вершины к самой себе)
+            in_matrix = matrix[u][v] != float("inf")
+            in_list = any(other == v for other, _ in adj[u])
+            if in_matrix != in_list:
+                consistent = False
+    print(f"    to_matrix(): строк {len(matrix)}, столбцов {len(matrix[graph.vertex_ids()[0]])}")
+    print(f"    to_adjacency_list(): вершин {len(adj)}, "
+          f"всего записей о смежности {sum(len(v) for v in adj.values())}")
+    print(f"    Представления согласованы: {'да' if consistent else 'нет'}")
+
+
+def show_traversals(graph: Graph) -> None:
+    """Шаг 3. BFS и DFS."""
+    title("3. ОБХОДЫ ГРАФА (BFS и DFS)")
+    start = "MAIN"
+    bfs_order = graph.bfs(start)
+    dfs_order = graph.dfs(start)
+    sub(f"3.1. Обход в ширину (BFS) из вершины {start}")
+    for index, vid in enumerate(bfs_order, start=1):
+        print(f"      {index:>2}. {vid:<8} {graph.name(vid)}")
+    print(f"    Всего посещено вершин: {len(bfs_order)} из {len(graph.vertices)}")
+    sub(f"3.2. Обход в глубину (DFS) из вершины {start}")
+    for index, vid in enumerate(dfs_order, start=1):
+        print(f"      {index:>2}. {vid:<8} {graph.name(vid)}")
+    print(f"    Всего посещено вершин: {len(dfs_order)} из {len(graph.vertices)}")
+    print(f"    Порядки обходов совпадают: {'да' if bfs_order == dfs_order else 'нет'}")
+
+
+def show_connectivity(graph: Graph) -> None:
+    """Шаг 4. Связность и компоненты связности."""
+    title("4. СВЯЗНОСТЬ И КОМПОНЕНТЫ СВЯЗНОСТИ")
+    components = graph.connected_components()
+    print(f"    Граф связен: {'да' if graph.is_connected() else 'нет'}")
+    print(f"    Число компонент связности: {len(components)}")
+    for index, component in enumerate(components, start=1):
+        print(f"      Компонента {index} ({len(component)} верш.): "
+              + ", ".join(component))
+
+
+def show_dijkstra(graph: Graph) -> None:
+    """Шаг 5. Алгоритм Дейкстры."""
+    title("5. АЛГОРИТМ ДЕЙКСТРЫ (из одной вершины)")
+    source = "MAIN"
+    dist, parent = graph.dijkstra(source)
+    print(f"    Источник: {source} - {graph.name(source)}")
+    print(f"    {'вершина':<10} {'имя':<24} {'расстояние, мин':>15}  предок")
+    for vid in graph.vertex_ids():
+        value = format_value(dist[vid])
+        prev = parent[vid] if parent[vid] else "-"
+        print(f"    {vid:<10} {graph.name(vid):<24} {value:>15}  {prev}")
+    sub("5.1. Восстановленные кратчайшие пути из MAIN")
+    for target in ("LIB", "LAB", "CANTEEN", "DORM", "SPORT"):
+        path = graph.dijkstra_path(source, target)
+        weight = graph.path_weight(path)
+        print(f"    {source} -> {target}: {' -> '.join(path)}   (вес пути {weight} мин)")
+    sub("5.2. Кратчайший путь до самой удалённой вершины")
+    farthest = max(
+        (vid for vid in graph.vertex_ids() if vid != source),
+        key=lambda vid: dist[vid],
+    )
+    path = graph.dijkstra_path(source, farthest)
+    print(f"    Самая удалённая вершина: {farthest} ({graph.name(farthest)}), "
+          f"расстояние {format_value(dist[farthest])} мин")
+    print(f"    Путь: {' -> '.join(path)}")
+
+
+def show_bellman_ford() -> None:
+    """Шаг 6. Алгоритм Беллмана-Форда."""
+    title("6. АЛГОРИТМ БЕЛЛМАНА-ФОРДА (отрицательные веса)")
+    sub("6.1. Граф с дельта-весами без отрицательного цикла")
+    graph = make_delta_graph(with_negative_cycle=False)
+    dist, parent, cycle = graph.bellman_ford("MAIN")
+    print(f"    {'вершина':<10} {'расстояние, мин':>17}  предок")
+    for vid in graph.vertex_ids():
+        prev = parent[vid] if parent[vid] else "-"
+        print(f"    {vid:<10} {format_value(dist[vid]):>17}  {prev}")
+    print(f"    Отрицательные циклы: {'обнаружены' if cycle else 'не обнаружены'}")
+    path = graph.bellman_ford_path("MAIN", "PARK")
+    print(f"    Путь MAIN -> PARK: {' -> '.join(path)} "
+          f"(вес {graph.path_weight(path)} мин)")
+    sub("6.2. Граф с отрицательным циклом MAIN -> LIB -> MAIN (сумма -5 мин)")
+    cyclic = make_delta_graph(with_negative_cycle=True)
+    dist_c, parent_c, cycle_c = cyclic.bellman_ford("MAIN")
+    print(f"    {'вершина':<10} {'расстояние, мин':>17}  предок")
+    for vid in cyclic.vertex_ids():
+        prev = parent_c[vid] if parent_c[vid] else "-"
+        print(f"    {vid:<10} {format_value(dist_c[vid]):>17}  {prev}")
+    print(f"    Вершины, затронутые отрицательным циклом: {', '.join(cycle_c)}")
+    print("    Вывод: расстояния до этих вершин не определены - "
+          "цикл можно повторять бесконечно и получать всё меньшее время.")
+
+
+def show_floyd_warshall(graph: Graph) -> None:
+    """Шаг 7. Алгоритм Флойда-Уоршелла."""
+    title("7. АЛГОРИТМ ФЛОЙДА-УОРШЕЛЛА (все пары вершин)")
+    dist, pred = graph.floyd_warshall()
+    sub("7.1. Матрица кратчайших расстояний")
+    ids = graph.vertex_ids()
+    print("            " + " ".join(f"{vid:>6}" for vid in ids))
+    for u in ids:
+        cells = " ".join(f"{format_value(dist[u][v]):>6}" for v in ids)
+        print(f"    {u:<8}{cells}")
+    sub("7.2. Матрица предков (предпоследняя вершина пути u -> v)")
+    print("            " + " ".join(f"{vid:>6}" for vid in ids))
+    for u in ids:
+        cells = " ".join(
+            f"{(pred[u][v] if pred[u][v] else '-'):>6}" for v in ids
+        )
+        print(f"    {u:<8}{cells}")
+    sub("7.3. Пример восстановления пути по матрице предков: MAIN -> DORM")
+    source, target = "MAIN", "DORM"
+    print(f"    Расстояние по Флойду-Уоршеллу: {format_value(dist[source][target])} мин")
+    print("    Шаг восстановления (идём от цели к источнику по предкам):")
+    current = target
+    step = 1
+    while current != source:
+        previous = pred[source][current]
+        print(f"      {step}. предок {current} по пути из {source} - это {previous}")
+        current = previous
+        step += 1
+    path = graph.floyd_warshall_path(source, target)
+    print(f"    Восстановленный путь: {' -> '.join(path)}")
+    print(f"    Сумма весов рёбер пути: {graph.path_weight(path)} мин "
+          f"(совпадает с расстоянием: "
+          f"{'да' if graph.path_weight(path) == dist[source][target] else 'нет'})")
+    sub("7.4. Все пары кратчайших путей")
+    all_paths = graph.all_pairs_paths()
+    for u in ids:
+        print(f"    Из {u}:")
+        for v in ids:
+            if u == v:
+                continue
+            path = all_paths[u][v]
+            text = " -> ".join(path) if path else "нет пути"
+            print(f"      {u} -> {v:<8} {format_value(dist[u][v]):>4} мин   {text}")
+
+
+def show_diameter(graph: Graph) -> None:
+    """Шаг 8. Диаметр и эксцентриситеты."""
+    title("8. ДИАМЕТР И ЭКСЦЕНТРИСИТЕТЫ ВЕРШИН")
+    ecc = graph.eccentricity()
+    diameter = graph.diameter()
+    print(f"    {'вершина':<10} {'имя':<24} {'эксцентриситет, мин':>20}")
+    for vid in graph.vertex_ids():
+        print(f"    {vid:<10} {graph.name(vid):<24} {format_value(ecc[vid]):>20}")
+    print()
+    print(f"    Диаметр графа (максимальный эксцентриситет): {format_value(diameter)} мин")
+    center = [vid for vid in graph.vertex_ids() if ecc[vid] == diameter]
+    print(f"    Вершины с максимальным эксцентриситетом: {', '.join(center)}")
+
+
+def show_mst(graph: Graph) -> None:
+    """Шаг 9. Минимальное остовное дерево."""
+    title("9. МИНИМАЛЬНОЕ ОСТОВНОЕ ДЕРЕВО")
+    sub("9.1. Работа DSU: какие рёбра Краскал берёт, а какие отбрасывает")
+    dsu = DSU(graph.vertices)
+    taken = 0
+    for edge in sorted(graph.edges, key=lambda item: item.weight):
+        merged = dsu.union(edge.u, edge.v)
+        if merged:
+            taken += 1
+            decision = "включено в остов"
+        else:
+            decision = "отброшено: вершины уже связаны (замкнулся бы цикл)"
+        print(f"      {edge.u:<8} - {edge.v:<8} {edge.weight:>3} мин   {decision}")
+    print(f"    Выбрано рёбер: {taken} (в остовном дереве {len(graph.vertices) - 1})")
+    sub("9.2. Алгоритм Краскала")
+    kruskal_weight, kruskal_edges = graph.kruskal_mst()
+    print(f"    Вес остова: {kruskal_weight} мин")
+    for edge in kruskal_edges:
+        print(f"      {edge.u:<8} - {edge.v:<8} {edge.weight:>3} мин  ({edge.kind})")
+    sub("9.3. Алгоритм Прима")
+    prim_weight, prim_edges = graph.prim_mst("MAIN")
+    print(f"    Вес остова: {prim_weight} мин")
+    for edge in prim_edges:
+        print(f"      {edge.u:<8} - {edge.v:<8} {edge.weight:>3} мин  ({edge.kind})")
+    print()
+    print(f"    Веса остовов совпадают: {'да' if kruskal_weight == prim_weight else 'нет'} "
+          f"({kruskal_weight} = {prim_weight})")
+
+
+def show_topological_sort() -> None:
+    """Шаг 10. Топологическая сортировка."""
+    title("10. ТОПОЛОГИЧЕСКАЯ СОРТИРОВКА (АЛГОРИТМ КАНА)")
+    sub("10.1. Ациклический ориентированный подграф кампуса")
+    dag = make_campus_dag()
+    print(f"    Вершин: {len(dag.vertices)}, рёбер: {len(dag.edges)}, "
+          f"ориентированный: {dag.directed}")
+    print(f"    Порядок объектов (основа ориентации): {' -> '.join(CAMPUS_ROUTE_ORDER)}")
+    order = dag.topological_sort()
+    print(f"    Топологический порядок: {' -> '.join(order)}")
+    print("    Проверка: для каждого ребра u -> v вершина u идёт раньше v: "
+          f"{'верно' if _is_ordered(dag, order) else 'неверно'}")
+    sub("10.2. Кратчайшие пути в DAG за O(V + E) и сверка с Флойдом")
+    dag_dist, _ = dag.shortest_paths_dag("PARK")
+    floyd_dist, _ = dag.floyd_warshall()
+    same = all(dag_dist[u] == floyd_dist["PARK"][u] for u in dag.vertex_ids())
+    print(f"    {'вершина':<10} {'DAG, O(V+E)':>13} {'Флойд-Уоршелл':>16}")
+    for vid in dag.vertex_ids():
+        print(f"    {vid:<10} {format_value(dag_dist[vid]):>13} "
+              f"{format_value(floyd_dist['PARK'][vid]):>16}")
+    print(f"    Результаты совпадают: {'да' if same else 'нет'}")
+    sub("10.3. Обработка графа с циклом")
+    cyclic = make_campus_graph(directed=True)
+    cyclic.add_edge("LIB", "MAIN", 4, EdgeKind.WALK)  # замыкаем цикл MAIN -> LIB -> MAIN
+    try:
+        cyclic.topological_sort()
+        print("    Цикл не обнаружен (ошибка)")
+    except Exception as exc:  # noqa: BLE001 - демонстрация обработки исключения
+        print(f"    Обнаружена ошибка: {type(exc).__name__}: {exc}")
+    print("    Вывод: алгоритм Кана корректно сообщает о невозможности "
+          "топологической сортировки.")
+
+
+def _is_ordered(graph: Graph, order: list[str]) -> bool:
+    """Проверить, что порядок является топологическим для графа."""
+    position = {vid: index for index, vid in enumerate(order)}
+    for edge in graph.edges:
+        if position[edge.u] > position[edge.v]:
+            return False
+    return True
+
+
+def show_complexity() -> None:
+    """Шаг 11. Сводка по сложности."""
+    title("11. СВОДКА ПО СЛОЖНОСТИ АЛГОРИТМОВ")
+    rows = [
+        ("BFS / DFS", "O(V + E)", "список смежности", "обход, компоненты связности"),
+        ("Дейкстра (куча)", "O((V + E) log V)", "список смежности", "веса >= 0, один источник"),
+        ("Беллман-Форд", "O(V * E)", "список смежности", "есть отрицательные веса"),
+        ("Флойд-Уоршелл", "O(V^3)", "матрица смежности", "все пары вершин"),
+        ("Краскал", "O(E log E)", "список рёбер + DSU", "минимальный остов"),
+        ("Прим", "O(V^2)", "список смежности", "минимальный остов"),
+        ("Кана", "O(V + E)", "список смежности", "топологическая сортировка"),
+        ("Пути в DAG", "O(V + E)", "список смежности", "ациклический граф"),
+    ]
+    header = f"    {'алгоритм':<22} {'сложность':<16} {'представление':<22} применимость"
+    print(header)
+    print("    " + "-" * (len(header) - 4))
+    for name, complexity, representation, usage in rows:
+        print(f"    {name:<22} {complexity:<16} {representation:<22} {usage}")
+    print()
+    print("    Обозначения: V - число вершин, E - число рёбер.")
+
+
+def show_task_stages() -> None:
+    """Этапы 1-5 технического задания на исходном графе.
+
+    Исходный набор: 7 вершин (A-G) и 13 ориентированных рёбер,
+    которые добавляются строго в указанном в задании порядке.
+    """
+    title("ЭТАПЫ ТЕХНИЧЕСКОГО ЗАДАНИЯ: ИСХОДНЫЙ ГРАФ")
+    graph = make_task_graph()
+
+    sub("Исходные данные")
+    print(f"    Вершин: {graph.vertex_count()}, рёбер: {graph.edge_count()}")
+    for vid in graph.vertex_ids():
+        print(f"      {vid} - {graph.name(vid)}")
+    print()
+    for number, (u, v, weight) in enumerate(to_edge_list(graph), start=1):
+        print(f"      {number:>2}. {u} -> {v}   вес {weight}")
+
+    sub("Этап 1. Основные понятия графов")
+    print(f"    ориентированный                : {'да' if graph.directed else 'нет'}")
+    print("    взвешенный                     : да")
+    print(f"    петли                          : {'есть' if has_loops(graph) else 'нет'}")
+    print(
+        f"    кратные рёбра                  : "
+        f"{'есть' if has_multiple_edges(graph) else 'нет'}"
+    )
+    print(f"    циклы                          : {'есть' if has_cycle(graph) else 'нет'}")
+    print(
+        f"    слабосвязный                   : "
+        f"{'да' if is_weakly_connected(graph) else 'нет'}"
+    )
+    print(
+        f"    сильносвязный                  : "
+        f"{'да' if is_strongly_connected(graph) else 'нет'}"
+    )
+
+    sub("Этап 2. Проверка операций класса")
+    try:
+        graph.add_edge("A", "B", 3)
+        print("    повторное добавление A -> B    : добавлено (ошибка)")
+    except ValueError as exc:
+        print(f"    повторное добавление A -> B    : отклонено ({exc})")
+    try:
+        graph.add_edge("A", "A", 1)
+        print("    петля A -> A                   : добавлена (ошибка)")
+    except ValueError as exc:
+        print(f"    петля A -> A                   : отклонена ({exc})")
+    try:
+        graph.add_edge("X", "B", 1)
+        print("    ребро из отсутствующей X       : добавлено (ошибка)")
+    except KeyError as exc:
+        print(f"    ребро из отсутствующей X       : отклонено ({exc})")
+    removed = graph.remove_edge("A", "E")
+    print(f"    удалено A -> E                 : {removed}, рёбер стало {graph.edge_count()}")
+    graph.add_edge("A", "E", 15)
+    print(f"    возвращено A -> E (вес 15)     : рёбер снова {graph.edge_count()}")
+
+    sub("Этап 3. Представления графа")
+    print("    3.1. Список рёбер:")
+    for u, v, weight in to_edge_list(graph):
+        print(f"      ({u}, {v}, {weight})")
+    print()
+    print("    3.2. Список смежности (соседи в алфавитном порядке):")
+    for vid, neighbours in to_adjacency_list(graph).items():
+        row = ", ".join(f"{other}({weight})" for other, weight in neighbours)
+        print(f"      {vid}: {row}")
+    print()
+    print("    3.3. Матрица смежности (1 - ребро есть, 0 - ребра нет):")
+    order = graph.vertex_ids()
+    print("        " + " ".join(f"{vid:>2}" for vid in order))
+    matrix = to_adjacency_matrix(graph)
+    for vid in order:
+        print(f"      {vid} " + " ".join(f"{matrix[vid][other]:>2}" for other in order))
+    print()
+    print("    3.4. Начальная матрица весов D[i][j]:")
+    weights = to_weight_matrix(graph)
+    print("        " + " ".join(f"{vid:>4}" for vid in order))
+    for vid in order:
+        row = " ".join(
+            f"{'inf' if weights[vid][other] == float('inf') else int(weights[vid][other]):>4}"
+            for other in order
+        )
+        print(f"      {vid} {row}")
+
+    sub("Этап 4. Степени вершин")
+    print(f"    {'вершина':<10} {'исходящая':>10} {'входящая':>10}")
+    out_sum = in_sum = 0
+    for vid in order:
+        out_degree = graph.out_degree(vid)
+        in_degree = graph.in_degree(vid)
+        out_sum += out_degree
+        in_sum += in_degree
+        print(f"    {vid:<10} {out_degree:>10} {in_degree:>10}")
+    print(f"    сумма исходящих степеней = {out_sum}, сумма входящих = {in_sum}")
+    sources = [vid for vid in order if graph.in_degree(vid) == 0]
+    sinks = [vid for vid in order if graph.out_degree(vid) == 0]
+    print(f"    Источники (нулевая входящая): {', '.join(sources) or 'нет'}")
+    print(f"    Стоки (нулевая исходящая):    {', '.join(sinks) or 'нет'}")
+
+    sub("Этап 5. Маршруты, пути и циклы")
+    checks = [
+        ("A -> B -> C -> D -> E -> F", ["A", "B", "C", "D", "E", "F"]),
+        ("B -> C -> D -> B", ["B", "C", "D", "B"]),
+        ("A -> D -> E", ["A", "D", "E"]),
+        ("A -> B -> C -> B", ["A", "B", "C", "B"]),
+    ]
+    for title_line, vertices in checks:
+        print(f"    {title_line}")
+        print(f"      допустимый маршрут : {'да' if is_valid_walk(graph, vertices) else 'нет'}")
+        print(f"      простой путь        : {'да' if is_simple_path(vertices) else 'нет'}")
+        print(f"      цикл               : {'да' if is_cycle(graph, vertices) else 'нет'}")
+        print(f"      рёбер в маршруте    : {len(vertices) - 1}")
+        weight = walk_weight(graph, vertices)
+        print(f"      вес маршрута       : {'нет маршрута' if weight is None else weight}")
+        print()
+
+
+def main() -> None:
+    """Точка входа: выполнить все демонстрационные шаги."""
+    show_task_stages()
+    graph = make_campus_graph()
+    show_model(graph)
+    show_representations(graph)
+    show_traversals(graph)
+    show_connectivity(graph)
+    show_dijkstra(graph)
+    show_bellman_ford()
+    show_floyd_warshall(graph)
+    show_diameter(graph)
+    show_mst(graph)
+    show_topological_sort()
+    show_complexity()
+    print()
+    print("=" * 78)
+    print("ДЕМОНСТРАЦИЯ ЗАВЕРШЕНА")
+    print("=" * 78)
+
+
+if __name__ == "__main__":
+    main()
+
+</script>
+<!-- /run-block -->
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="col-title">Задания</div>
+            <p><a href="dispatcher.html">Диспетчер заявок</a></p>
+            <p><a href="registry.html">Реестр оборудования</a></p>
+          </div>
+          <div>
+            <div class="col-title">Графы и динамика</div>
+            <p><a href="graphs.html">Маршруты кампуса</a></p>
+            <p><a href="dynamic.html">Динамическое программирование</a></p>
+          </div>
+          <div>
+            <div class="col-title">Код</div>
+            <p><a href="../03_campus_graphs/graph.py">03_campus_graphs/graph.py</a></p>
+            <p><a href="../03_campus_graphs/main.py">03_campus_graphs/main.py</a></p>
+          </div>
+          <div>
+            <div class="col-title">Запуск</div>
+            <p class="mono mono-light">python main.py</p>
+            <p class="mono mono-light">python -m unittest test_graphs</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/viz.js"></script>
+    <script src="assets/graphs.js"></script>
+      <script src="assets/runner.js"></script>
+  </body>
+</html>
